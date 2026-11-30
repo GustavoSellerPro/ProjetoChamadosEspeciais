@@ -1,3 +1,4 @@
+import { withMonitor } from './monitor.ts';
 // Seller Pro — Google Forms / Google Sheets -> fila entradas_forms (Supabase de TESTES).
 // Webhook privado protegido por FORMS_WEBHOOK_SECRET.
 // NÃO criar casos, sellers ou tickets automaticamente.
@@ -54,10 +55,10 @@ async function equalSecret(provided: string, expected: string): Promise<boolean>
   return difference === 0;
 }
 
-function prepare(data: FormEntry, allowed: Set<string>) {
+async function prepare(data: FormEntry, allowed: Set<string>) {
   const source = clean(data?.origem_id || data?.chave_origem);
   // chave estável: gsheet:ID_DA_PLANILHA:ID_DA_ABA:LINHA
-  const match = /^gsheet:([A-Za-z0-9_-]{12,}):([0-9]+):([1-9][0-9]*)$/.exec(source);
+  const match = /^gsheet:([A-Za-z0-9_-]{12,}):([0-9]+):([1-9][0-9]*|h[0-9a-f]{64})$/.exec(source);
   if (!match) throw Error('Chave de origem inválida');
   if (![HISTORICO_SHEET_ID, NOVO_SHEET_ID].includes(match[1]))
     throw Error('Planilha não cadastrada na Central Seller Pro');
@@ -81,8 +82,12 @@ function prepare(data: FormEntry, allowed: Set<string>) {
   const sentDate = sentAt && !Number.isNaN(Date.parse(sentAt)) ? new Date(sentAt) : null;
   const safeDate = sentDate && sentDate.getTime() > Date.UTC(2000, 0, 1)
     && sentDate.getTime() < Date.now() + 24 * 60 * 60 * 1000 ? sentDate.toISOString() : null;
+  if (origemTipo === 'novo' && !safeDate) throw Error('Data original obrigatória');
+  if (origemTipo === 'historico' && !/^[0-9]+$/.test(match[3])) throw Error('Identificador histórico inválido');
+  const prefix = 'gsheet:' + match[1] + ':' + match[2] + ':';
+  const hash = origemTipo === 'novo' ? Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(prefix + safeDate)))).map(x=>x.toString(16).padStart(2,'0')).join('') : '';
   return {
-    origem_id: source,
+    origem_id: origemTipo === 'novo' ? prefix + 'h' + hash : source,
     origem_tipo: origemTipo,
     status: origemTipo === 'historico' ? 'arquivado' : 'pendente',
     resposta_em: safeDate,
@@ -94,12 +99,13 @@ function prepare(data: FormEntry, allowed: Set<string>) {
   };
 }
 
-Deno.serve(async req => {
+Deno.serve(withMonitor('receber-formulario',async (req,markVerified) => {
   if (req.method !== 'POST') return json({ error: 'Método não permitido' }, 405);
   const secret = Deno.env.get('FORMS_WEBHOOK_SECRET') || '';
   const supplied = req.headers.get('x-forms-webhook-secret') || '';
   if (secret.length < 32 || !(await equalSecret(supplied, secret)))
     return json({ error: 'Não autorizado' }, 401);
+  markVerified();
   const url = Deno.env.get('SUPABASE_URL') || '';
   const keys = Deno.env.get('SUPABASE_SECRET_KEYS') || '{}';
   let serviceKey = '';
@@ -115,22 +121,53 @@ Deno.serve(async req => {
   try { input = JSON.parse(body); } catch { return json({ error: 'JSON inválido' }, 400); }
   if (!input || typeof input !== 'object' || Array.isArray(input))
     return json({ error: 'Payload inválido' }, 400);
+  // Heartbeat opcional, autenticado pelo mesmo segredo, sem inserir respostas.
+  const ping = input as { tipo?: unknown; origem_planilha?: unknown };
+  if(ping.tipo==='heartbeat'){
+    const allowed = new Set((Deno.env.get('FORMS_ALLOWED_SPREADSHEETS')||'').split(',').map(s=>s.trim()).filter(Boolean));
+    if(ping.origem_planilha!==NOVO_SHEET_ID||(allowed.size&&!allowed.has(NOVO_SHEET_ID)))return json({error:'Origem não autorizada'},403);
+    markVerified('apps_script');
+    return json({ok:true,tipo:'heartbeat',versao:'0.33'});
+  }
   const record = input as { entradas?: unknown } & FormEntry;
   const batch = Array.isArray(record.entradas) ? record.entradas : [record];
   if (!batch.length || batch.length > 25) return json({ error: 'Use de 1 a 25 registros por envio' }, 400);
   const allowed = new Set((Deno.env.get('FORMS_ALLOWED_SPREADSHEETS') || '')
     .split(',').map(s => s.trim()).filter(Boolean));
   let prepared;
-  try { prepared = batch.map(x => prepare(x as FormEntry, allowed)); }
+  try { prepared = await Promise.all(batch.map(x => prepare(x as FormEntry, allowed))); }
   catch (err) { return json({ error: (err as Error).message }, 422); }
   const admin = createClient(url, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
-  const { error } = await admin.from('entradas_forms')
-    .upsert(prepared, { onConflict: 'origem_id', ignoreDuplicates: true });
-  if (error) {
-    console.error('Falha ao registrar Forms', error.code);
-    return json({ error: 'Falha ao registrar formulário. Verifique a migração 009.' }, 500);
+  let inseridos = 0, existentes = 0;
+  // Compare business answers, ignoring only the timestamp display field.
+  const comparable = (value: Record<string, unknown>) => JSON.stringify(Object.entries(value || {}).filter(([k])=>!['carimbo de data hora','carimbo de data e hora','timestamp'].includes(normalize(k))).map(([k,v])=>[k.trim(),clean(v)]).filter(([,v])=>v!=='').sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0));
+  for (const entry of prepared) {
+    const lookup = async () => {
+      let query = admin.from('entradas_forms').select('origem_id,resposta_em,respostas');
+      if (entry.origem_tipo === 'novo') {
+        const prefix = entry.origem_id.slice(0,entry.origem_id.lastIndexOf(':')+1);
+        query = query.eq('origem_tipo','novo').eq('resposta_em',entry.resposta_em).like('origem_id',prefix+'%');
+      } else query = query.eq('origem_id',entry.origem_id);
+      return await query.limit(2);
+    };
+    let result = await lookup();
+    if (result.error) return json({error:'Falha na consulta de identidade',inseridos,existentes},500);
+    if (!result.data.length) {
+      const inserted = await admin.from('entradas_forms').insert(entry);
+      if (!inserted.error) { inseridos++; continue; }
+      if (inserted.error.code !== '23505') {
+        console.error('Falha ao registrar Forms',inserted.error.code);
+        return json({error:'Falha ao registrar formulário',inseridos,existentes},500);
+      }
+      result = await lookup();
+      if (result.error) return json({error:'Falha na confirmação',inseridos,existentes},500);
+    }
+    if (result.data.length !== 1 || comparable(result.data[0].respostas)!==comparable(entry.respostas)) {
+      return json({error:'Conflito de identidade ou conteúdo; revisão manual necessária',inseridos,existentes},409);
+    }
+    existentes++;
   }
-  return json({ ok: true, aceitos: prepared.length, status: 'enviado_à_fila', sem_abertura_automatica: true });
-});
+  return json({ok:true,aceitos:inseridos+existentes,inseridos,existentes,status:'enviado_à_fila',sem_abertura_automatica:true,versao:'0.32'});
+}));

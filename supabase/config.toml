@@ -1,3 +1,9 @@
-# Configuração exclusivamente desta função quando deploy for via Supabase CLI.
+# Funções com autenticação própria, conforme as versões ativas exclusivamente em TESTES.
 [functions.receber-formulario]
+verify_jwt = false
+[functions.gerenciar-funcionarios]
+verify_jwt = false
+[functions.criar-funcionario]
+verify_jwt = false
+[functions.definir-senha]
 verify_jwt = false

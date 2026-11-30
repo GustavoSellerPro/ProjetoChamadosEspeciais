@@ -1,3 +1,4 @@
+import { withMonitor } from './monitor.ts';
 // Edge Function: gerenciar-funcionarios
 // Publicar SOMENTE no Supabase de testes até validar as permissões.
 import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
@@ -26,7 +27,7 @@ function headersFor(origin: string | null) {
     'Content-Type': 'application/json; charset=utf-8',
   };
 }
-serve(async (req) => {
+serve(withMonitor('gerenciar-funcionarios',async (req,markVerified) => {
   const origin = req.headers.get('origin');
   const headers = headersFor(origin);
   const json = (payload: object, status = 200) => new Response(JSON.stringify(payload), { status, headers });
@@ -46,6 +47,7 @@ serve(async (req) => {
     if (profileError) return json({ erro: 'Não foi possível confirmar permissões' }, 500);
     if (!adminProfile?.ativo || adminProfile.cargo !== 'admin' || adminProfile.precisa_trocar_senha)
       return json({ erro: 'Acesso administrativo negado' }, 403);
+    markVerified();
     const payload = await req.json().catch(() => ({}));
     if (payload.action === 'listar') {
       const { data, error } = await admin.from('usuarios')
@@ -81,4 +83,4 @@ serve(async (req) => {
     console.error('Erro administrativo:', e instanceof Error ? e.name : 'desconhecido');
     return json({ erro: 'Erro interno na função' }, 500);
   }
-});
+}));

@@ -1,0 +1,3 @@
+# v0.33 — Saúde do sistema (TESTES)
+Interface administrativa com indicadores de 7 dias, estados observados das integrações, alertas agrupados, histórico paginado e reprocessamento seguro de falhas técnicas de cadastro. RLS e RPCs verificam perfil no servidor. Não há limpeza automática.
+Migrações de testes 024 e 025 já aplicadas; não reaplicar no projeto existente. Quatro Edge Functions instrumentadas. Protocolo de ingestão permanece v0.32. O complemento Monitoramento.gs é instalado separadamente no Apps Script existente. O heartbeat mede comunicação e existência da aba, não garante a entrega de todas as respostas. A autenticação real e o heartbeat precisam de validação antes da promoção da interface à main.
