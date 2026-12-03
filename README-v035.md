@@ -9,3 +9,7 @@
 ## Revisão de interface v0.35-r3
 
 Menu agrupado em Conferência e Administração, com expansão independente. Dashboard sem resumo operacional duplicado. Resumo das 08h, histórico, checklist e indicadores concentrados em Gestão operacional; Automações mantém modelos e diagnósticos administrativos. Saúde mantém histórico técnico. Permissões e rotinas de banco inalteradas.
+
+## Revisão v0.35-r4
+
+Notificações novas e lidas com paginação independente, leitura individual explícita e contagem unificada no sino. Alertas registrados permanecem novos mesmo após resolução da pendência; abertura do caso não marca leitura. Captura de alertas ativos na consulta complementa o cron. Migração 20261203113119 aplicada somente ao ambiente de testes. Checklist abre e rola para a fila filtrada de conferências ou cobranças, limpando a busca anterior. Sem mudança nos prazos ou agendamentos.

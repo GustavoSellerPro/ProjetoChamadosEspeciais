@@ -1,6 +1,6 @@
 'use strict';
 window.SellerProAutomacoes=Object.freeze({create:function(ctx){
- const {db,$,esc,when,isAdmin,getSession,currentView,switchView,showCase,showStore,showPerson,showFormEntry,closeModal,getCases,msg}=ctx;
+ const {db,$,esc,when,isAdmin,getSession,currentView,switchView,showCase,showStore,showPerson,showFormEntry,closeModal,getCases,msg,operationalFilter}=ctx;
  const safe=v=>esc(v??'—'), dt=v=>v?String(v).slice(0,10).split('-').reverse().join('/'):'—';
  const active=()=>isAdmin()&&!!getSession()&&!$('appShell').classList.contains('hidden');
  const good=(s,e)=>active()&&getSession()===s&&e===epoch;
@@ -11,14 +11,14 @@ window.SellerProAutomacoes=Object.freeze({create:function(ctx){
  const tableEmpty=(n,t)=>'<tr><td colspan="'+n+'">'+safe(t)+'</td></tr>';
  const btn=(label,attr,val)=>'<button type="button" class="button-secondary" '+attr+'="'+safe(val)+'">'+safe(label)+'</button>';
  function clear(){epoch++;loadN++;modelN++;diagN++;histN++;generateN++;writing=false;models=[];selected=null;caseId='';diagPage=historyPage=diagTotal=historyTotal=0;last=null;
-  for(const id of ['sp35AdminFeedback','sp35Summary','sp35SummaryHistory','sp35Checklist','sp35DiagCounts','sp35DiagRows','sp35DiagPage','sp35Models','sp35ModelSelect','sp35CaseSelect','sp35RunRows','sp35RunStatus','sp35HistoryRows','sp35HistoryPage','sp35Feedback','sp35ModelFeedback','sp35DraftFeedback','sp35DiagFeedback','sp35HistoryFeedback'])$(id).textContent='';
+  for(const id of ['sp35AdminFeedback','sp35Summary','sp35SummaryHistory','sp35Checklist','sp35DiagCounts','sp35DiagRows','sp35DiagPage','sp35Models','sp35ModelSelect','sp35CaseSelect','sp35RunRows','sp35RunStatus','sp35Feedback','sp35ModelFeedback','sp35DraftFeedback','sp35DiagFeedback'])$(id).textContent='';
   $('sp35Draft').value='';$('sp35ModelName').value='';$('sp35ModelBody').value='';$('sp35ModelDest').value='Amazon';$('sp35ModelActive').checked=true;$('sp35ModelEditTitle').textContent='Novo modelo';
-  $('sp35DiagKind').value='sem_ticket';$('sp35CaseSearch').value='';for(const id of ['sp35Copy','sp35DiagPrev','sp35DiagNext','sp35HistoryPrev','sp35HistoryNext'])$(id).disabled=true;
+  $('sp35DiagKind').value='sem_ticket';$('sp35CaseSearch').value='';for(const id of ['sp35Copy','sp35DiagPrev','sp35DiagNext'])$(id).disabled=true;
  }
  function checklist(s){
   const rows=[['Conferir chamados ativos',s.dia_util?s.conferencias===0:null,s.dia_util?(s.conferidos+'/'+s.ativos+' conferidos'):'Dia não útil','operacional'],['Realizar cobranças necessárias',s.cobrancas===0,s.cobrancas+' pendentes','operacional'],['Analisar formulários da fila',s.formularios_pendentes===0,s.formularios_pendentes+' pendentes','formularios'],['Revisar pendências cadastrais',s.revisao===0,s.revisao+' pendentes','formularios'],['Verificar erros técnicos registrados',s.erros_24h===0,s.erros_24h+' erros nas últimas 24h','saude']];
   const applicable=rows.filter(x=>x[1]!==null),done=applicable.filter(x=>x[1]).length;
-  $('sp35Checklist').innerHTML='<p><strong>'+done+' de '+applicable.length+' condições atendidas</strong> · calculado pelo sistema</p><progress max="'+applicable.length+'" value="'+done+'"></progress>'+rows.map(x=>'<div class="sp33-alert"><div><strong>'+safe(x[0])+'</strong><small>'+safe(x[2])+'</small></div><span class="sp33-state '+(x[1]===null?'unknown':x[1]?'good':'warn')+'">'+(x[1]===null?'Dispensada':x[1]?'Em dia':'Pendente')+'</span>'+btn('Abrir','data-sp35-view',x[3])+'</div>').join('');
+  $('sp35Checklist').innerHTML='<p><strong>'+done+' de '+applicable.length+' condições atendidas</strong> · calculado pelo sistema</p><progress max="'+applicable.length+'" value="'+done+'"></progress>'+rows.map(x=>'<div class="sp33-alert"><div><strong>'+safe(x[0])+'</strong><small>'+safe(x[2])+'</small></div><span class="sp33-state '+(x[1]===null?'unknown':x[1]?'good':'warn')+'">'+(x[1]===null?'Dispensada':x[1]?'Em dia':'Pendente')+'</span>'+(x[0]==='Conferir chamados ativos'?btn('Abrir','data-sp35-queue','conferencia'):x[0]==='Realizar cobranças necessárias'?btn('Abrir','data-sp35-queue','cobranca'):btn('Abrir','data-sp35-view',x[3]))+'</div>').join('');
  }
  function draw(p){
   last=p;const s=p.atual;
@@ -41,13 +41,6 @@ window.SellerProAutomacoes=Object.freeze({create:function(ctx){
   try{const {data,error}=await db.rpc('sp35_diagnostico',{p_tipo:kind,p_pagina:diagPage});if(!good(s,e)||n!==diagN)return false;if(error)throw error;diagTotal=data.total;$('sp35DiagRows').innerHTML=data.registros.map(x=>'<tr><td>'+safe(x.descricao)+'</td><td>'+safe(names[x.tipo])+'</td><td><button type="button" class="button-secondary" data-sp35-record="'+safe(x.registro_id)+'" data-sp35-target="'+safe(x.destino)+'">Abrir</button></td></tr>').join('')||tableEmpty(3,'Nenhum registro neste filtro.');
    $('sp35DiagPage').textContent='Página '+(diagPage+1)+' de '+Math.max(1,Math.ceil(diagTotal/50))+' · '+diagTotal+' registros';$('sp35DiagPrev').disabled=diagPage===0;$('sp35DiagNext').disabled=(diagPage+1)*50>=diagTotal;feedback('sp35DiagFeedback','Somente diagnóstico; nenhum cadastro alterado.');return true}
   catch(err){if(good(s,e)&&n===diagN)feedback('sp35DiagFeedback',err.message,true);return false}
- }
- async function history(){
-  if(!active())return false;const s=getSession(),e=epoch,n=++histN;
-  try{const {data,error}=await db.rpc('sp35_historico_alertas',{p_pagina:historyPage});if(!good(s,e)||n!==histN)return false;if(error)throw error;historyTotal=data.total;
-   $('sp35HistoryRows').innerHTML=data.registros.map(x=>'<tr><td>'+safe(kinds[x.tipo])+'<small>'+safe(x.titulo||(x.tipo==='conferencia'?'Equipe':'Caso não disponível'))+'</small></td><td>'+safe(when(x.detectado_em))+'</td><td>'+safe(x.ativo?'Ativo':'Encerrado')+'</td><td>'+safe(x.lido?'Lido':'Não lido')+'</td><td>'+(x.chamado_id?btn('Abrir','data-sp35-record',x.chamado_id):'—')+'</td></tr>').join('')||tableEmpty(5,'Nenhum alerta persistido.');
-   $('sp35HistoryPage').textContent='Página '+(historyPage+1)+' de '+Math.max(1,Math.ceil(historyTotal/50));$('sp35HistoryPrev').disabled=historyPage===0;$('sp35HistoryNext').disabled=(historyPage+1)*50>=historyTotal;feedback('sp35HistoryFeedback','Alertas ativos podem ser marcados como lidos na lista acima.');return true}
-  catch(err){if(good(s,e)&&n===histN)feedback('sp35HistoryFeedback',err.message,true);return false}
  }
  function renderCases(){
   const q=$('sp35CaseSearch').value.trim().toLowerCase();const all=getCases();const matched=all.filter(c=>!q||String(c.titulo||'').toLowerCase().includes(q)||String(c.id).replaceAll('-','').includes(q.replaceAll('-','')));
@@ -92,14 +85,14 @@ window.SellerProAutomacoes=Object.freeze({create:function(ctx){
  $('sp35Draft').oninput=()=>{$('sp35Copy').disabled=!$('sp35Draft').value.trim()};
  $('sp35NewModel').onclick=()=>editModel(null);$('sp35ModelForm').onsubmit=saveModel;
  $('sp35DiagKind').onchange=()=>{diagPage=0;diagnostics()};$('sp35DiagPrev').onclick=()=>{if(diagPage>0){diagPage--;diagnostics()}};$('sp35DiagNext').onclick=()=>{if((diagPage+1)*50<diagTotal){diagPage++;diagnostics()}};
- $('sp35HistoryPrev').onclick=()=>{if(historyPage>0){historyPage--;history()}};$('sp35HistoryNext').onclick=()=>{if((historyPage+1)*50<historyTotal){historyPage++;history()}};
  document.addEventListener('click',e=>{if(!active())return;
+  const q=e.target.closest('[data-sp35-queue]');if(q){if(currentView()?.id!=='view-operacional')switchView('operacional');operationalFilter(q.dataset.sp35Queue);return}
   const v=e.target.closest('[data-sp35-view]');if(v){switchView(v.dataset.sp35View);return}
   const c=e.target.closest('[data-sp35-case]');if(c){fromCase(c.dataset.sp35Case);return}
   const m=e.target.closest('[data-sp35-model]');if(m){editModel(m.dataset.sp35Model);$('sp35ModelForm').scrollIntoView({block:'start'});return}
   const g=e.target.closest('[data-sp35-diag]');if(g){$('sp35DiagKind').value=g.dataset.sp35Diag;diagPage=0;diagnostics();return}
   const r=e.target.closest('[data-sp35-record]');if(r){const fn={caso:showCase,loja:showStore,pessoa:showPerson,formulario:showFormEntry}[r.dataset.sp35Target||'caso'];if(fn)fn(r.dataset.sp35Record);}
  });
- window.setInterval(()=>{if(active()&&!document.hidden){const id=currentView()?.id;if(['view-operacional','view-saude','view-automacoes'].includes(id))load();if(id==='view-operacional')history()}},60000);
- return Object.freeze({clear,open,refresh:open,load,history,fromCase});
+ window.setInterval(()=>{if(active()&&!document.hidden){const id=currentView()?.id;if(['view-operacional','view-saude','view-automacoes'].includes(id))load();}},60000);
+ return Object.freeze({clear,open,refresh:open,load,fromCase});
 }});
