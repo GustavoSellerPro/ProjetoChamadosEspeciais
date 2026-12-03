@@ -6,3 +6,7 @@
 - Retratos a cada 30 min em pg_cron, última observação do dia; hoje usa consulta atual. Somente dias observados no denominador de conferência, ativos presentes no retrato. Cobertura parcial explicitada; sem retropreenchimento. Estoque e faixas de antiguidade atuais. Migrações 030 e 031 aplicadas somente a testes; rotina da v0.35 preservada.
 - Exportação XLSX real (ZIP OOXML, células de texto/número, abas), CSV UTF-8 BOM com proteção contra fórmulas e PDF via diálogo de impressão/Salvar como PDF. Relatório completo agregado ou seção; detalhes exportam a página exibida. Sem envio externo.
 - 17 testes SQL transacionais aprovados após correção de ambiguidade de data; registros fictícios revertidos. Validação visual autenticada pendente.
+
+## Revisão v0.36-r2
+
+Filtros globais de situação (geral, ativos, encerrados, resolvidos), categoria principal e subcategoria (inclui descendentes). Todos os gráficos, tabelas, indicadores, detalhes e exportações usam o recorte. Pizza agrupada por raiz; ao escolher categoria/subcategoria mostra o próximo nível. População da pizza e antiguidade: ativos agora e encerrados no período; média de resolução exclui desistências. Escala de contagem inteira. Retratos por caso coletados a cada 30 min na rotina existente; filtros históricos representam a coorte de situação/categoria atual, sem reconstruir classificação passada, e somente dias com cobertura por caso. Migração 20261203123318 em testes. 16 asserções SQL aprovadas; registros fictícios revertidos.
