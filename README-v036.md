@@ -10,3 +10,7 @@
 ## Revisão v0.36-r2
 
 Filtros globais de situação (geral, ativos, encerrados, resolvidos), categoria principal e subcategoria (inclui descendentes). Todos os gráficos, tabelas, indicadores, detalhes e exportações usam o recorte. Pizza agrupada por raiz; ao escolher categoria/subcategoria mostra o próximo nível. População da pizza e antiguidade: ativos agora e encerrados no período; média de resolução exclui desistências. Escala de contagem inteira. Retratos por caso coletados a cada 30 min na rotina existente; filtros históricos representam a coorte de situação/categoria atual, sem reconstruir classificação passada, e somente dias com cobertura por caso. Migração 20261203123318 em testes. 16 asserções SQL aprovadas; registros fictícios revertidos.
+
+## Revisão v0.36-r3
+
+Estado visual de carregamento acompanha a consulta real: gráficos e tabelas acinzentados, rótulo Atualizando e indicador animado, controles de filtro continuam disponíveis. Exportações e detalhes antigos bloqueados durante a consulta. Respostas fora de ordem não encerram o carregamento mais recente. Sucesso registra hora; falha e período inválido limpam dados e encerram o indicador. Detalhamento também possui feedback de carregamento. Sem mudanças no banco.
