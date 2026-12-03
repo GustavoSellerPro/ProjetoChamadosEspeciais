@@ -3,3 +3,6 @@
 
 /* v0.35-r4 — notifications by individual read status. */
 #sp34QueuePanel{scroll-margin-top:78px}#sp34QueueTitle:focus{outline:none}.sp34-notification-group{margin-top:14px;border:1px solid var(--stroke);border-radius:10px;padding:12px}.sp34-notification-group h3{margin:0 0 8px}.sp34-notification-group summary{cursor:pointer;font-weight:700;padding:5px 0}.sp34-notification.is-new{border-left:3px solid var(--accent);padding-left:10px}.sp34-notification.is-read{opacity:.87}.sp34-notification .sp33-state{display:inline-block;margin-top:7px}.sp34-notification-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;flex:0 1 auto!important}.sp34-notification-group .history-toolbar{margin-top:8px}@media(max-width:600px){.sp34-notification{flex-wrap:wrap}.sp34-notification-actions{width:100%;justify-content:flex-start}}
+
+/* v0.35-r5 — identificação do chamado na conferência. */
+.sp34-ticket-cell{min-width:125px;vertical-align:top}.sp34-ticket{display:block;font-weight:750;white-space:normal;overflow-wrap:anywhere;text-align:left;margin:0 0 5px}.sp34-ticket-cell small{margin:0 0 7px!important;font-size:11px}@media(max-width:600px){.sp34-table{min-width:980px}}

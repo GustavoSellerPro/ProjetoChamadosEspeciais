@@ -13,3 +13,7 @@ Menu agrupado em Conferência e Administração, com expansão independente. Das
 ## Revisão v0.35-r4
 
 Notificações novas e lidas com paginação independente, leitura individual explícita e contagem unificada no sino. Alertas registrados permanecem novos mesmo após resolução da pendência; abertura do caso não marca leitura. Captura de alertas ativos na consulta complementa o cron. Migração 20261203113119 aplicada somente ao ambiente de testes. Checklist abre e rola para a fila filtrada de conferências ou cobranças, limpando a busca anterior. Sem mudança nos prazos ou agendamentos.
+
+## Revisão v0.35-r5
+
+Fila de acompanhamento diário exibe todos os números de tickets Zendesk por chamado, mais recente primeiro, com abertura dos detalhes. Busca por ticket completo ou parcial, com ou sem #. Chamados sem ticket permanecem visíveis. Migração 20261203120008 aplicada em testes; sem alterações nas regras operacionais.
