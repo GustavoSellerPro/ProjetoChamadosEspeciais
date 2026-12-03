@@ -5,3 +5,7 @@
 - Biblioteca com 3 modelos iniciais, criação/edição/desativação administrativa e auditoria sem copiar texto de mensagem para o log. Variáveis preenchidas a partir do caso, campos ausentes explicitados. Copiar não envia ou registra mensagens.
 - Saúde do sistema registra resultados de execução, última execução bem-sucedida e SQLSTATE de falhas. Histórico persistente integrado à central de notificações e leitura existente; estado atual calculado pela v0.34.
 - 23 asserções SQL aprovadas em transação revertida (segurança, idempotência, leitura, encerramento e auditoria). Execução manual inicial real gerou o resumo e 6 alertas. Teste autenticado no navegador e observação da próxima execução agendada ainda necessários. Produção e Apps Script não alterados.
+
+## Revisão de interface v0.35-r3
+
+Menu agrupado em Conferência e Administração, com expansão independente. Dashboard sem resumo operacional duplicado. Resumo das 08h, histórico, checklist e indicadores concentrados em Gestão operacional; Automações mantém modelos e diagnósticos administrativos. Saúde mantém histórico técnico. Permissões e rotinas de banco inalteradas.

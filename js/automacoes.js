@@ -5,29 +5,24 @@ window.SellerProAutomacoes=Object.freeze({create:function(ctx){
  const active=()=>isAdmin()&&!!getSession()&&!$('appShell').classList.contains('hidden');
  const good=(s,e)=>active()&&getSession()===s&&e===epoch;
  const feedback=(id,m,b=false)=>{const n=$(id);n.textContent=m;n.classList.toggle('error',b)};
- const names={sem_ticket:'Chamado ativo sem ticket',sem_tratativa:'Chamado ativo sem tratativas',antigo:'Chamado com 30 dias ou mais',mcid_ausente:'Loja sem MCID (pode ser provisória)',revisao_forms:'Formulário aguardando revisão',email_duplicado:'Possível pessoa duplicada por e-mail',mcid_duplicado:'Possível loja duplicada por MCID'};
+ const names={sem_ticket:'Chamado ativo sem ticket',sem_tratativa:'Chamado ativo sem tratativas',mcid_ausente:'Loja sem MCID (pode ser provisória)',revisao_forms:'Formulário aguardando revisão',email_duplicado:'Possível pessoa duplicada por e-mail',mcid_duplicado:'Possível loja duplicada por MCID'};
  const kinds={idade:'Antiguidade',cobranca:'Cobrança Amazon',conferencia:'Conferência diária'};
- const metrics=[['ativos','Chamados ativos','operacional'],['conferencias','Conferências pendentes','operacional'],['cobrancas','Cobranças necessárias','operacional'],['novos_formularios','Formulários recebidos hoje','formularios'],['antigos','Chamados com 30+ dias','operacional'],['revisao','Cadastros em revisão','formularios']];
  let epoch=0,loadN=0,modelN=0,diagN=0,histN=0,generateN=0,writing=false,models=[],selected=null,caseId='',diagPage=0,historyPage=0,diagTotal=0,historyTotal=0,last=null;
  const tableEmpty=(n,t)=>'<tr><td colspan="'+n+'">'+safe(t)+'</td></tr>';
  const btn=(label,attr,val)=>'<button type="button" class="button-secondary" '+attr+'="'+safe(val)+'">'+safe(label)+'</button>';
  function clear(){epoch++;loadN++;modelN++;diagN++;histN++;generateN++;writing=false;models=[];selected=null;caseId='';diagPage=historyPage=diagTotal=historyTotal=0;last=null;
-  $('sp35Dashboard').classList.add('hidden');
-  for(const id of ['sp35DashboardMetrics','sp35DashboardStatus','sp35Metrics','sp35Summary','sp35SummaryHistory','sp35Checklist','sp35DiagCounts','sp35DiagRows','sp35DiagPage','sp35Models','sp35ModelSelect','sp35CaseSelect','sp35RunRows','sp35RunStatus','sp35HistoryRows','sp35HistoryPage','sp35Feedback','sp35ModelFeedback','sp35DraftFeedback','sp35DiagFeedback','sp35HistoryFeedback'])$(id).textContent='';
+  for(const id of ['sp35AdminFeedback','sp35Summary','sp35SummaryHistory','sp35Checklist','sp35DiagCounts','sp35DiagRows','sp35DiagPage','sp35Models','sp35ModelSelect','sp35CaseSelect','sp35RunRows','sp35RunStatus','sp35HistoryRows','sp35HistoryPage','sp35Feedback','sp35ModelFeedback','sp35DraftFeedback','sp35DiagFeedback','sp35HistoryFeedback'])$(id).textContent='';
   $('sp35Draft').value='';$('sp35ModelName').value='';$('sp35ModelBody').value='';$('sp35ModelDest').value='Amazon';$('sp35ModelActive').checked=true;$('sp35ModelEditTitle').textContent='Novo modelo';
   $('sp35DiagKind').value='sem_ticket';$('sp35CaseSearch').value='';for(const id of ['sp35Copy','sp35DiagPrev','sp35DiagNext','sp35HistoryPrev','sp35HistoryNext'])$(id).disabled=true;
  }
- function metricHtml(s){return metrics.map(m=>'<button class="sp33-metric sp35-metric" type="button" data-sp35-view="'+m[2]+'"><small>'+safe(m[1])+'</small><strong>'+safe(s[m[0]]??0)+'</strong></button>').join('')}
  function checklist(s){
   const rows=[['Conferir chamados ativos',s.dia_util?s.conferencias===0:null,s.dia_util?(s.conferidos+'/'+s.ativos+' conferidos'):'Dia não útil','operacional'],['Realizar cobranças necessárias',s.cobrancas===0,s.cobrancas+' pendentes','operacional'],['Analisar formulários da fila',s.formularios_pendentes===0,s.formularios_pendentes+' pendentes','formularios'],['Revisar pendências cadastrais',s.revisao===0,s.revisao+' pendentes','formularios'],['Verificar erros técnicos registrados',s.erros_24h===0,s.erros_24h+' erros nas últimas 24h','saude']];
   const applicable=rows.filter(x=>x[1]!==null),done=applicable.filter(x=>x[1]).length;
   $('sp35Checklist').innerHTML='<p><strong>'+done+' de '+applicable.length+' condições atendidas</strong> · calculado pelo sistema</p><progress max="'+applicable.length+'" value="'+done+'"></progress>'+rows.map(x=>'<div class="sp33-alert"><div><strong>'+safe(x[0])+'</strong><small>'+safe(x[2])+'</small></div><span class="sp33-state '+(x[1]===null?'unknown':x[1]?'good':'warn')+'">'+(x[1]===null?'Dispensada':x[1]?'Em dia':'Pendente')+'</span>'+btn('Abrir','data-sp35-view',x[3])+'</div>').join('');
  }
  function draw(p){
-  last=p;const s=p.atual;const html=metricHtml(s);
-  $('sp35Dashboard').classList.remove('hidden');$('sp35DashboardMetrics').innerHTML=html;$('sp35Metrics').innerHTML=html;
+  last=p;const s=p.atual;
   const stamp=p.resumo?'Resumo do dia gerado em '+when(p.resumo.gerado_em):s.dia_util?'Resumo das 08h ainda não registrado.':'Dia não útil: sem resumo agendado.';
-  $('sp35DashboardStatus').textContent=dt(s.hoje)+' · '+stamp+' · Indicadores atuais';
   $('sp35Summary').innerHTML='<p>'+safe(stamp)+'</p>'+(p.resumo?'<p class="muted">Retrato inicial: '+safe(p.resumo.indicadores.ativos)+' ativos · '+safe(p.resumo.indicadores.conferencias)+' conferências pendentes · '+safe(p.resumo.indicadores.cobrancas)+' cobranças · '+safe(p.resumo.indicadores.formularios_pendentes)+' formulários pendentes.</p>':'');
   $('sp35SummaryHistory').innerHTML=p.resumos.map(r=>'<tr><td>'+dt(r.dia)+'</td><td>'+safe(when(r.gerado_em))+'</td><td>'+safe(r.indicadores.ativos)+'</td><td>'+safe(r.indicadores.conferencias)+'</td><td>'+safe(r.indicadores.cobrancas)+'</td><td>'+safe(r.indicadores.formularios_pendentes)+'</td></tr>').join('')||tableEmpty(6,'Nenhum resumo registrado.');
   checklist(s);
@@ -38,8 +33,8 @@ window.SellerProAutomacoes=Object.freeze({create:function(ctx){
  }
  async function load(){
   if(!active())return false;const s=getSession(),e=epoch,n=++loadN;
-  try{const {data,error}=await db.rpc('sp35_painel');if(!good(s,e)||n!==loadN)return false;if(error)throw error;draw(data);feedback('sp35Feedback','Indicadores atualizados.');return true}
-  catch(err){if(good(s,e)&&n===loadN){feedback('sp35Feedback','Falha ao consultar automações: '+err.message,true);$('sp35Dashboard').classList.remove('hidden');$('sp35DashboardStatus').textContent='Resumo indisponível.';$('sp35DashboardMetrics').textContent='';$('sp35RunStatus').textContent='Monitoramento indisponível.';}return false}
+  try{const {data,error}=await db.rpc('sp35_painel');if(!good(s,e)||n!==loadN)return false;if(error)throw error;draw(data);feedback('sp35Feedback','Indicadores atualizados.');feedback('sp35AdminFeedback','Diagnósticos atualizados.');return true}
+  catch(err){if(good(s,e)&&n===loadN){feedback('sp35Feedback','Falha ao consultar automações: '+err.message,true);feedback('sp35AdminFeedback','Falha ao consultar automações: '+err.message,true);$('sp35Summary').textContent='Resumo indisponível.';$('sp35RunStatus').textContent='Monitoramento indisponível.';}return false}
  }
  async function diagnostics(){
   if(!active())return false;const s=getSession(),e=epoch,n=++diagN,kind=$('sp35DiagKind').value;
@@ -105,6 +100,6 @@ window.SellerProAutomacoes=Object.freeze({create:function(ctx){
   const g=e.target.closest('[data-sp35-diag]');if(g){$('sp35DiagKind').value=g.dataset.sp35Diag;diagPage=0;diagnostics();return}
   const r=e.target.closest('[data-sp35-record]');if(r){const fn={caso:showCase,loja:showStore,pessoa:showPerson,formulario:showFormEntry}[r.dataset.sp35Target||'caso'];if(fn)fn(r.dataset.sp35Record);}
  });
- window.setInterval(()=>{if(active()&&!document.hidden){const id=currentView()?.id;if(['view-dashboard','view-saude','view-automacoes'].includes(id))load();if(id==='view-operacional')history()}},60000);
+ window.setInterval(()=>{if(active()&&!document.hidden){const id=currentView()?.id;if(['view-operacional','view-saude','view-automacoes'].includes(id))load();if(id==='view-operacional')history()}},60000);
  return Object.freeze({clear,open,refresh:open,load,history,fromCase});
 }});
