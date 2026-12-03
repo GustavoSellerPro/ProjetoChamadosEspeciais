@@ -10,3 +10,7 @@ Escopo reduzido aprovado. Sem assistente virtual, IA, base de conhecimento ou no
 ## Revisão v0.37-r2
 
 Menu em acordeão: abrir Conferência recolhe Administração e vice-versa; clicar novamente na pasta aberta recolhe seus itens. Navegação direta também abre somente a pasta da página escolhida. Permissões e ordem dos itens preservadas. Sem alterações no banco.
+
+## Revisão v0.37-r3
+
+Acordeão com transição suave de altura natural (340 ms), opacidade e rotação da seta. As duas pastas animam simultaneamente, sem temporizadores JS, permitindo inverter a animação com cliques rápidos. Itens recolhidos ficam inertes e ocultos para tecnologia assistiva; preferência de movimento reduzido respeitada. Sem alteração de permissões ou banco.
