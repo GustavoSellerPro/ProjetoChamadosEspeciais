@@ -465,7 +465,7 @@ async function confirmDelete(kind,id){
 document.addEventListener('click',e=>{const b=e.target.closest('[data-delete-kind]');if(b)confirmDelete(b.dataset.deleteKind,b.dataset.deleteId)});
 
 const healthPanel=window.SellerProHealth.create({db,$,esc,when,isAdmin,getSession:()=>me?.id,currentView,isRefreshing:()=>refreshBusy,openForms:()=>{setFormsSource('novo');switchView('formularios');},findForm:id=>choose(formEntries,id),reload,showFormEntry,msg,modalAlert});
-const operacional=window.SellerProOperacional.create({db,$,esc,when,isAdmin,getSession:()=>me?.id,currentView,switchView,showCase,msg});
+const operacional=window.SellerProOperacional.create({db,$,esc,when,isAdmin,getSession:()=>me?.id,currentView,switchView,showCase,msg,renderTicketLink:(caseId,id)=>ticketLink(tickets.find(t=>t.chamado_id===caseId&&String(t.ticket_id)===String(id))||{ticket_id:id})});
 const automacoes=window.SellerProAutomacoes.create({db,$,esc,when,isAdmin,getSession:()=>me?.id,currentView,switchView,showCase,showStore,showPerson,showFormEntry,closeModal,getCases:()=>cases,msg,operationalFilter:f=>operacional.filterTo(f)});
 start();
 })();

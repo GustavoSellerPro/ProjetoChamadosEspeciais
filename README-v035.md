@@ -17,3 +17,7 @@ Notificações novas e lidas com paginação independente, leitura individual ex
 ## Revisão v0.35-r5
 
 Fila de acompanhamento diário exibe todos os números de tickets Zendesk por chamado, mais recente primeiro, com abertura dos detalhes. Busca por ticket completo ou parcial, com ou sem #. Chamados sem ticket permanecem visíveis. Migração 20261203120008 aplicada em testes; sem alterações nas regras operacionais.
+
+## Revisão v0.35-r6
+
+Os números Zendesk na fila operacional usam o mesmo gerador de links do Dashboard e de Casos e tickets: URL HTTPS cadastrada ou endereço Zendesk padrão, em nova aba com noopener/noreferrer. O título do chamado continua abrindo a ficha interna. Sem mudanças no banco.

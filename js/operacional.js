@@ -1,7 +1,7 @@
 'use strict';
 // v0.34 — gestão compartilhada.
 window.SellerProOperacional=Object.freeze({create:function(ctx){
- const {db,$,esc,when,isAdmin,getSession,currentView,switchView,showCase,msg}=ctx;
+ const {db,$,esc,when,isAdmin,getSession,currentView,switchView,showCase,msg,renderTicketLink}=ctx;
  const safe=v=>esc(v??'—'), date=v=>v?String(v).slice(0,10).split('-').reverse().join('/'):'—';
  const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
  const shift=(d,n)=>{const x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
@@ -18,7 +18,7 @@ window.SellerProOperacional=Object.freeze({create:function(ctx){
  }
  function bell(data){$('sp34Bell').classList.remove('hidden');$('sp34BellCount').textContent=String(data.total_novas);$('sp34BellCount').classList.toggle('hidden',!data.total_novas);$('sp34Bell').setAttribute('aria-label','Notificações: '+data.total_novas+' não lidas')}
  const metrics=[['ativos','Chamados ativos','todos'],['conferidos','Conferidos hoje','conferidos'],['pendentes','Conferências pendentes','conferencia'],['cobrancas','Cobranças necessárias','cobranca'],['antigos','Abertos há 30 dias ou mais','antigos'],['enviadas_hoje','Tratativas enviadas hoje','prod']];
- function ticketMarkup(c){const ids=Array.isArray(c.tickets)?c.tickets:[];return ids.length?ids.map((id,i)=>'<button type="button" class="link-button sp34-ticket" data-sp34-open="'+safe(c.id)+'" title="Abrir detalhes do chamado">#'+safe(String(id).replace(/^#+/,''))+'</button>'+(i===0&&ids.length>1?'<small>Mais recente</small>':'')).join(''):'<span class="muted">Sem ticket vinculado</span>'}
+ function ticketMarkup(c){const ids=Array.isArray(c.tickets)?c.tickets:[];return ids.length?ids.map((id,i)=>'<div class="sp34-ticket">'+renderTicketLink(c.id,id)+'</div>'+(i===0&&ids.length>1?'<small>Mais recente</small>':'')).join(''):'<span class="muted">Sem ticket vinculado</span>'}
  function row(c){
   const review=c.conferido_hoje?badge('Conferido','good'):c.dia_util?badge('Pendente','warn'):badge('Dia não útil','unknown');
   const due=c.status==='Aguardando Amazon'?badge(c.cobranca_pendente?'Cobrar agora':date(c.proxima_cobranca),c.cobranca_pendente?'bad':'good')+'<small>'+safe(c.base_cobranca)+'</small>':badge('Aguarda seller','unknown');
