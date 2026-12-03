@@ -6,3 +6,7 @@ Escopo reduzido aprovado. Sem assistente virtual, IA, base de conhecimento ou no
 - Menu: mesmas duas pastas e páginas; indicação de página atual acessível e títulos nos itens, sem novos menus.
 - Reuniões: seleção compartilhada atual preservada (inclusive exportação TXT), indicadores, tickets clicáveis, categoria, idade dos ativos, última comunicação. Registro da pauta com data/título, histórico paginado, notas por caso, pendências e estado da reunião. Pauta imutável, anotações editáveis com controle de revisão, auditoria sem conteúdo das notas. Não desmarca casos nem registra tratativas ou muda cobrança. Até 500 casos por reunião, sem truncamento silencioso. Pautas salvas preservam seus dados mesmo quando a seleção muda ou um caso é excluído; administradores somente. Exportações XLSX e PDF via impressão, pauta atual ou registro salvo; nenhuma integração externa. Migração 20261203150127 apenas em testes.
 - 23 asserções SQL transacionais aprovadas, sem dados de teste remanescentes. Homologação visual autenticada pendente.
+
+## Revisão v0.37-r2
+
+Menu em acordeão: abrir Conferência recolhe Administração e vice-versa; clicar novamente na pasta aberta recolhe seus itens. Navegação direta também abre somente a pasta da página escolhida. Permissões e ordem dos itens preservadas. Sem alterações no banco.
