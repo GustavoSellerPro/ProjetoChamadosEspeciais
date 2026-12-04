@@ -64,16 +64,16 @@ window.SellerProHealth=Object.freeze({create(ctx){
   }catch(err){if(valid(id,e)){const status=err?.code==='42501'?'Acesso administrativo não confirmado.':'Não foi possível consultar o monitoramento. O estado atual das integrações não foi confirmado.';clear();$('healthFeedback').classList.add('error');$('healthFeedback').textContent=status;$('healthChecked').textContent='Consulta indisponível';}return false;}
   finally{busy=false;if(isAdmin()&&getSession()===id){$('healthPrev').disabled=page===0;$('healthNext').disabled=!more;}}
  }
- function retryMarkup(x){return eligible(x)?`<div class="sp33-retry"><strong>Recuperação de falha técnica</strong><p class="muted small">Nova tentativa de cadastro a partir da resposta original, sem abrir caso. Conflitos e dados inválidos continuam em revisão manual.</p><button type="button" class="button-secondary" data-sp33-retry="${esc(x.id)}">Reprocessar cadastro automático</button><p id="healthRetryFeedback" class="feedback" role="status"></p></div>`:'';}
+ function retryMarkup(x){return eligible(x)?`<div class="sp33-retry"><strong>Recuperação de falha técnica</strong><p class="muted small">Nova tentativa de cadastro a partir da resposta original, sem abrir ticket. Conflitos e dados inválidos continuam em revisão manual.</p><button type="button" class="button-secondary" data-sp33-retry="${esc(x.id)}">Reprocessar cadastro automático</button><p id="healthRetryFeedback" class="feedback" role="status"></p></div>`:'';}
  async function retry(button){
   const id=button.dataset.sp33Retry,x=findForm(id);if(!isAdmin()||retryBusy||isRefreshing()||!eligible(x)||!button.isConnected)return;
-  if(!window.confirm('Reprocessar o cadastro automático deste formulário? A resposta original será preservada e nenhum caso será aberto.'))return;
+  if(!window.confirm('Reprocessar o cadastro automático deste formulário? A resposta original será preservada e nenhum ticket será aberto.'))return;
   const session=getSession();retryBusy=true;button.disabled=true;button.textContent='Reprocessando…';
   const feedback=$('healthRetryFeedback');if(feedback)feedback.textContent='Consultando o banco…';
   try{
    const {data,error}=await db.rpc('sp33_reprocessar',{p_entrada_id:id});if(error)throw error;
    if(!isAdmin()||getSession()!==session)return;
-   const text=data?.resultado==='automatico'?'Cadastro concluído. Confira os vínculos e prossiga para o caso.':data?.resultado==='revisao'?'Tentativa concluída: ainda há dados a revisar manualmente.':data?.resultado==='erro_contido'?'A tentativa encontrou uma falha técnica. Consulte Saúde do sistema.':'Tentativa registrada; confira a fila.';
+   const text=data?.resultado==='automatico'?'Cadastro concluído. Confira os vínculos e prossiga para o ticket.':data?.resultado==='revisao'?'Tentativa concluída: ainda há dados a revisar manualmente.':data?.resultado==='erro_contido'?'A tentativa encontrou uma falha técnica. Consulte Saúde do sistema.':'Tentativa registrada; confira a fila.';
    const ok=await reload();if(!isAdmin()||getSession()!==session)return;
    if(ok&&button.isConnected){showFormEntry(id);modalAlert(text,data?.resultado==='erro_contido');}else msg(text+(ok?'':' A atualização da fila falhou; use Atualizar.'),!ok||data?.resultado==='erro_contido');
   }catch(err){if(isAdmin()&&getSession()===session&&button.isConnected){if(feedback){feedback.classList.add('error');feedback.textContent=err?.code==='55P03'?'Outra tentativa está em execução. Atualize antes de tentar novamente.':err?.code==='22023'?'Registro não elegível. Atualize a fila e revise manualmente.':'Não foi possível confirmar o reprocessamento. Atualize a fila antes de tentar novamente.';}}}
