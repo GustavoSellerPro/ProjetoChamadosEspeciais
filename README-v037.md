@@ -18,3 +18,5 @@ Acordeão com transição suave de altura natural (340 ms), opacidade e rotaçã
 ## Revisão v0.37-r4
 
 Ajustes solicitados antes da v0.38: alinhamento do popup Dashboard e tabela Tickets; pessoas/lojas em linhas separadas com MCID e tickets Zendesk; ficha da loja com resumo legível; busca de loja por texto no cadastro/edição, preservando seleção explícita; nomenclatura visual Tickets (rotas, tabelas e chaves Forms preservadas). Reuniões: cards e pauta espaçados; seleção de estado geral removida; lista só de pautas em acompanhamento; confirmação da pendência concluída salva notas e retira ticket atomicamente, sem mudar status ou tratativas. Registros internos preservados. Relatórios: apenas listas de categoria/subcategoria. Migração 20261204113225 somente em testes; 17 asserções SQL aprovadas e revertidas.
+
+Complemento r4a: ficha de pessoa também usa tabela de MCID e tickets; busca aceita # antes do número; lista de acompanhamento ajusta paginação após retirada e reabilita exportação ao salvar.
