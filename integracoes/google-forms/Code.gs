@@ -2,9 +2,12 @@
  * Seller Pro — integração Google Forms / planilha de respostas -> Supabase de TESTES.
  * Colar na planilha vinculada ao Formulário: Extensões > Apps Script.
  * Configurar em Propriedades do script (NÃO colar segredos neste código):
+ *   SELLERPRO_ENVIRONMENT = TESTES (padrão)
  *   WEBHOOK_URL = https://qpczaqrnxjncetotuhwl.supabase.co/functions/v1/receber-formulario
  *   FORMS_WEBHOOK_SECRET = mesmo valor salvo no Supabase Edge Functions > Secrets
  *   SHEETS_TO_SYNC = Respostas ao formulário 1  (opcional, confirme o nome da aba)
+ * Produção só após autorização: SELLERPRO_ENVIRONMENT=PRODUCAO e SELLERPRO_PRODUCTION_ENABLED=SIM, URL e segredo exclusivos.
+ * Esta alteração no repositório não modifica o Apps Script instalado.
  * No formulário NOVO: instalarGatilho(). No ANTIGO: importarHistorico() manualmente.
  */
 
@@ -15,8 +18,13 @@ function formProps_() {
   var p = PropertiesService.getScriptProperties();
   var url = p.getProperty('WEBHOOK_URL');
   var secret = p.getProperty('FORMS_WEBHOOK_SECRET');
-  if (!url || !/^https:\/\/[^/]+\.supabase\.co\/functions\/v1\/receber-formulario$/.test(url)) {
-    throw new Error('Configure WEBHOOK_URL da Edge Function de testes nas propriedades do script.');
+  var environment = p.getProperty('SELLERPRO_ENVIRONMENT') || 'TESTES';
+  var expected = environment === 'TESTES'
+    ? 'https://qpczaqrnxjncetotuhwl.supabase.co/functions/v1/receber-formulario'
+    : environment === 'PRODUCAO' && p.getProperty('SELLERPRO_PRODUCTION_ENABLED') === 'SIM'
+      ? 'https://sshhyqywxwpijsosxdvz.supabase.co/functions/v1/receber-formulario' : null;
+  if (!expected || url !== expected) {
+    throw new Error('Ambiente ou WEBHOOK_URL incompatível. Envio bloqueado; confira as propriedades do script.');
   }
   if (!secret || secret.length < 32) throw new Error('Configure FORMS_WEBHOOK_SECRET (32+ caracteres).');
   var names = (p.getProperty('SHEETS_TO_SYNC') || 'Respostas ao formulário 1')

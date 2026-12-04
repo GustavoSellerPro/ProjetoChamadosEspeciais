@@ -1,3 +1,9 @@
+# v0.38 — Preparação para produção
+
+**Homologação somente.** Consulte [plano, evidências e bloqueios](docs/PREPARACAO-PRODUCAO-v038.md) e [procedimento de backup](docs/BACKUP-E-RECUPERACAO.md). O modelo de configuração de produção está desativado. A v1.00 depende de autorização e das verificações pendentes.
+
+---
+
 # ATUALIZAÇÃO v0.25 — Cadastro automático de pessoa e loja no recebimento do Forms
 
 **Leia primeiro:** [`GUIA-V025-CADASTRO-AUTOMATICO.md`](GUIA-V025-CADASTRO-AUTOMATICO.md).

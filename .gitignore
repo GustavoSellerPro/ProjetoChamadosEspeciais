@@ -4,3 +4,11 @@
 .DS_Store
 node_modules/
 *.local
+
+# Backups, dumps e artefatos de publicação nunca entram no Git
+/backups/
+/dist/
+*.dump
+*.backup
+*.sql.gz
+*.pgpass
