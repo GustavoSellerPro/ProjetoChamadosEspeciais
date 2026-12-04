@@ -371,7 +371,7 @@ async function refreshUI(task,section,buttonId,quiet=false){
  if(refreshBusy||!me)return false;
  refreshBusy=true;
  const sessionId=me.id, area=section||currentView(), trigger=$(buttonId||'refreshButton');
- const controls=['refreshButton','refreshForms','refreshEmployees','auditRefresh'].map($).filter(Boolean);
+ const controls=['refreshButton','refreshForms','refreshEmployees','auditRefresh','sp39RunNow','sp39RunNowHealth'].map($).filter(Boolean);
  const old=controls.map(b=>[b,b.disabled,b.innerHTML]);
  const oldInert=area?.inert||false;
  if(area){area.classList.add('sp-refreshing');area.setAttribute('aria-busy','true');area.inert=true;}
@@ -401,6 +401,20 @@ async function refreshVisible(){
  return true;
 }
 
+async function executarAutomacoesAgora(){
+ if(!isAdmin())return false;
+ const id=me.id;
+ const {data,error}=await db.rpc('sp39_atualizar_agora');
+ if(me?.id!==id||!isAdmin())return false;
+ if(error)throw error;
+ if(data?.estado==='ocupado'){msg('Outra atualização está em andamento. Tente novamente em instantes.',true);return false}
+ if(!['sucesso','recente'].includes(data?.estado))throw Error('A rotina não foi concluída. Consulte a Saúde do sistema.');
+ const ok=await refreshVisible();
+ if(me?.id!==id)return false;
+ msg(data.estado==='recente'?'Rotina executada há menos de um minuto. Visualização '+(ok?'atualizada.':'não atualizada; use Atualizar.'):'Automações e indicadores recalculados'+(ok?' com sucesso.':'; use Atualizar para recarregar a visualização.'),!ok);
+ return ok;
+}
+for(const id of ['sp39RunNow','sp39RunNowHealth'])$(id).onclick=()=>{if(isAdmin())refreshUI(executarAutomacoesAgora,currentView(),id)};
 $('refreshButton').onclick=()=>refreshUI(refreshVisible,currentView(),'refreshButton');$('collapseMenu').onclick=()=>{const closed=document.body.classList.toggle('menu-collapsed');$('collapseMenu').setAttribute('aria-expanded',String(!closed));$('collapseMenu').setAttribute('aria-label',closed?'Expandir menu':'Recolher menu');$('collapseMenu').title=closed?'Expandir menu':'Recolher menu'};$('mobileMenu').onclick=()=>$('sidebar').classList.toggle('open');$('accountButton').onclick=()=>$('accountPopup').classList.toggle('hidden');
 $('toggleTheme').onclick=()=>{document.body.classList.toggle('light');localStorage.setItem('sellerpro-v07-theme',document.body.classList.contains('light')?'light':'dark')};if(localStorage.getItem('sellerpro-v07-theme')==='light')document.body.classList.add('light');
 const updateDashboard=()=>{dashboardPage=0;renderMetrics();renderCaseTable('dashboardTable','dashboardSearch','dashboardStatus')};$('dashboardSearch').oninput=updateDashboard;$('dashboardStatus').onchange=updateDashboard;$('dashPeriod').onchange=()=>{const kind=$('dashPeriod').value;const custom=kind==='custom';$('dashCustom').classList.toggle('hidden',!custom);if(custom){const {from,to}=activeBounds();$('dashFrom').value=from;$('dashTo').value=to;syncCustomDates();$('dashFrom').focus();return}appliedPeriod={kind,from:'',to:''};updateDashboard()};for(const id of ['dashFrom','dashTo'])$(id).addEventListener('input',syncCustomDates);$('dashCustom').onsubmit=e=>{e.preventDefault();syncCustomDates();if(!$('dashCustom').reportValidity())return;const from=$('dashFrom').value,to=$('dashTo').value;if(!from||!to||from>to)return;appliedPeriod={kind:'custom',from,to};updateDashboard()};$('dashboardPrev').onclick=()=>{dashboardPage--;renderCaseTable('dashboardTable','dashboardSearch','dashboardStatus')};$('dashboardNext').onclick=()=>{dashboardPage++;renderCaseTable('dashboardTable','dashboardSearch','dashboardStatus')};$('caseSearch').oninput=()=>renderCaseTable('casesTable','caseSearch','caseStatusSearch');$('caseStatusSearch').onchange=()=>renderCaseTable('casesTable','caseSearch','caseStatusSearch');$('peopleSearch').oninput=()=>{peoplePage=0;renderPeople()};$('peopleAll').onclick=()=>{if(!isAdmin())return;peopleAll=!peopleAll;peoplePage=0;$('peopleSearch').value='';$('peopleAll').textContent=peopleAll?'Ocultar lista completa':'Mostrar todas as pessoas e lojas';$('peopleAll').setAttribute('aria-pressed',String(peopleAll));renderPeople()};$('peoplePrev').onclick=()=>{peoplePage--;renderPeople()};$('peopleNext').onclick=()=>{peoplePage++;renderPeople()};document.addEventListener('change',e=>{const el=e.target.closest?.('[data-meeting-toggle]');if(el)changeMeeting(el.dataset.meetingToggle,el.checked)});$('historySearch').oninput=renderHistory;$('formsStatus').onchange=()=>{formsPage=0;renderFormEntries()};$('formsSearch').oninput=()=>{formsPage=0;renderFormEntries()};$('refreshForms').onclick=()=>refreshUI(loadFormEntries,$('view-formularios'),'refreshForms');document.querySelectorAll('[data-form-source]').forEach(btn=>btn.onclick=()=>setFormsSource(btn.dataset.formSource));
@@ -422,7 +436,7 @@ for(const id of ['sp35Conferencia','sp35Administracao'])$(id+'Toggle').onclick=(
 document.querySelectorAll('button[data-view]').forEach(el=>el.onclick=()=>{if(!refreshBusy)switchView(el.dataset.view)});
 document.addEventListener('click',e=>{const form=e.target.closest('[data-open-form]'),c=e.target.closest('[data-open-case]'),s=e.target.closest('[data-open-store]'),p=e.target.closest('[data-open-person]');if(form)showFormEntry(form.dataset.openForm);else if(c)showCase(c.dataset.openCase);else if(s)showStore(s.dataset.openStore);else if(p)showPerson(p.dataset.openPerson)});
 // Atualiza a fila enquanto a aba de formulários está aberta. Não cria tickets automaticamente.
-setInterval(()=>{if(me&&ready&&!refreshBusy&&!document.hidden&&!$('view-formularios').classList.contains('hidden')&&$('modalLayer').classList.contains('hidden'))refreshUI(loadFormEntries,$('view-formularios'),'refreshForms',true)},60000);
+setInterval(()=>{if(window.SellerProHorario.emExpediente()&&me&&ready&&!refreshBusy&&!document.hidden&&!$('view-formularios').classList.contains('hidden')&&$('modalLayer').classList.contains('hidden'))refreshUI(loadFormEntries,$('view-formularios'),'refreshForms',true)},window.SellerProHorario.intervalo);
 document.querySelectorAll('[data-metric]').forEach(el=>{el.onclick=()=>showMetric(el.dataset.metric);el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showMetric(el.dataset.metric)}}});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 
 $('storePersonSearch').addEventListener('input',personSearchResults);

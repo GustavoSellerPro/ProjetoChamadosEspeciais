@@ -74,6 +74,6 @@ window.SellerProOperacional=Object.freeze({create:function(ctx){
   const r=e.target.closest('[data-sp34-read]');if(r){await write(r,async()=>{const q=await db.from('sp34_leituras').insert({chave:r.dataset.sp34Read});return q.error?.code==='23505'?{error:null}:q},()=>loadNotices(),'sp34AlertFeedback');return}
   const h=e.target.closest('[data-sp34-holiday-delete]');if(h&&window.confirm('Remover esta data adicional do calendário?'))await write(h,()=>db.from('sp34_feriados').delete().eq('dia',h.dataset.sp34HolidayDelete),async()=>{await holidays();await load()},'sp34HolidayFeedback');
  });
- window.setInterval(()=>{if(active()&&!document.hidden&&!writeBusy){if(visible()){load();loadNotices()}else loadNotices(true)}},60000);
+ window.setInterval(()=>{if(window.SellerProHorario.emExpediente()&&active()&&!document.hidden&&!writeBusy){if(visible()){load();loadNotices()}else loadNotices(true)}},window.SellerProHorario.intervalo);
  return Object.freeze({clear,open,refresh:async()=>{const r=await Promise.all([load(),loadNotices()]);return r.every(Boolean)},badge:()=>loadNotices(true),caseMarkup,fillCase,filterTo});
 }});

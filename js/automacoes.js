@@ -27,8 +27,9 @@ window.SellerProAutomacoes=Object.freeze({create:function(ctx){
   $('sp35SummaryHistory').innerHTML=p.resumos.map(r=>'<tr><td>'+dt(r.dia)+'</td><td>'+safe(when(r.gerado_em))+'</td><td>'+safe(r.indicadores.ativos)+'</td><td>'+safe(r.indicadores.conferencias)+'</td><td>'+safe(r.indicadores.cobrancas)+'</td><td>'+safe(r.indicadores.formularios_pendentes)+'</td></tr>').join('')||tableEmpty(6,'Nenhum resumo registrado.');
   checklist(s);
   $('sp35DiagCounts').innerHTML=Object.entries(names).map(([k,v])=>'<button type="button" class="sp33-metric sp35-metric" data-sp35-diag="'+k+'"><small>'+safe(v)+'</small><strong>'+safe(s.diagnosticos[k]||0)+'</strong></button>').join('');
-  const elapsed=p.ultimo_sucesso?(Date.now()-new Date(p.ultimo_sucesso).getTime())/60000:Infinity;
-  $('sp35RunStatus').textContent='Último sucesso: '+(p.ultimo_sucesso?when(p.ultimo_sucesso):'Não registrado')+' · '+(elapsed>45?'Verifique a rotina (mais de 45 min sem sucesso).':'Execução recente.')+' · '+p.alertas_persistidos+' alertas ativos registrados.';
+  const horario=window.SellerProHorario;
+  const aviso=!horario.emExpediente()?'Fora do expediente automático.':horario.alertaAtraso(p.ultimo_sucesso)?'Sem execução recente; a rotina pode estar pausada.':'Dentro da janela de execução.';
+  $('sp35RunStatus').textContent='Último sucesso: '+(p.ultimo_sucesso?when(p.ultimo_sucesso):'Não registrado')+' · '+aviso+' · '+p.alertas_persistidos+' alertas ativos registrados.';
   $('sp35RunRows').innerHTML=p.execucoes.map(x=>'<tr><td>'+safe(when(x.iniciado_em))+'</td><td><span class="sp33-state '+(x.estado==='sucesso'?'good':x.estado==='erro'?'bad':'warn')+'">'+safe(x.estado)+'</span></td><td>'+safe(x.resumo_gerado?'Sim':'Não')+'</td><td>'+safe(x.novos_alertas)+'</td><td>'+safe(x.alertas_ativos)+'</td><td>'+safe(x.codigo_erro||'—')+'</td></tr>').join('')||tableEmpty(6,'Nenhuma execução registrada.');
  }
  async function load(){
@@ -93,6 +94,6 @@ window.SellerProAutomacoes=Object.freeze({create:function(ctx){
   const g=e.target.closest('[data-sp35-diag]');if(g){$('sp35DiagKind').value=g.dataset.sp35Diag;diagPage=0;diagnostics();return}
   const r=e.target.closest('[data-sp35-record]');if(r){const fn={caso:showCase,loja:showStore,pessoa:showPerson,formulario:showFormEntry}[r.dataset.sp35Target||'caso'];if(fn)fn(r.dataset.sp35Record);}
  });
- window.setInterval(()=>{if(active()&&!document.hidden){const id=currentView()?.id;if(['view-operacional','view-saude','view-automacoes'].includes(id))load();}},60000);
+ window.setInterval(()=>{if(window.SellerProHorario.emExpediente()&&active()&&!document.hidden){const id=currentView()?.id;if(['view-operacional','view-saude','view-automacoes'].includes(id))load();}},window.SellerProHorario.intervalo);
  return Object.freeze({clear,open,refresh:open,load,fromCase});
 }});

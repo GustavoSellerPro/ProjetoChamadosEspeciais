@@ -85,6 +85,6 @@ window.SellerProHealth=Object.freeze({create(ctx){
  $('healthNext').onclick=()=>{if(!busy&&more&&!isRefreshing()){page++;load({summary:false});}};
  document.addEventListener('click',e=>{const b=e.target.closest('[data-sp33-retry]');if(b)retry(b);});
  // Não consulta abas ocultas nem dispara consultas concorrentes. Preserva página durante leitura.
- window.setInterval(()=>{if(visible()&&!busy&&!isRefreshing()&&page===0)load({reset:true,keepFilters:true});},60000);
+ window.setInterval(()=>{if(window.SellerProHorario.emExpediente()&&visible()&&!busy&&!isRefreshing()&&page===0)load({reset:true,keepFilters:true});},window.SellerProHorario.intervalo);
  return Object.freeze({clear,open:()=>load({reset:true}),refresh:()=>load({reset:true}),retryMarkup});
 }});
