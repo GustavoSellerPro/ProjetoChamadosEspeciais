@@ -1,0 +1,58 @@
+[
+  {
+    "slug": "criar-funcionario",
+    "version": 3,
+    "files": [
+      {
+        "name": "index.ts",
+        "match": true
+      },
+      {
+        "name": "monitor.ts",
+        "match": true
+      }
+    ]
+  },
+  {
+    "slug": "definir-senha",
+    "version": 3,
+    "files": [
+      {
+        "name": "index.ts",
+        "match": true
+      },
+      {
+        "name": "monitor.ts",
+        "match": true
+      }
+    ]
+  },
+  {
+    "slug": "gerenciar-funcionarios",
+    "version": 3,
+    "files": [
+      {
+        "name": "index.ts",
+        "match": true
+      },
+      {
+        "name": "monitor.ts",
+        "match": true
+      }
+    ]
+  },
+  {
+    "slug": "receber-formulario",
+    "version": 4,
+    "files": [
+      {
+        "name": "index.ts",
+        "match": true
+      },
+      {
+        "name": "monitor.ts",
+        "match": true
+      }
+    ]
+  }
+]

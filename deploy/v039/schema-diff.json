@@ -1,0 +1,103 @@
+{
+  "missing_tables": [
+    "public.anexos_chamados",
+    "public.categorias_amazon",
+    "public.entradas_forms",
+    "public.eventos_sistema",
+    "public.formularios_recebidos",
+    "public.historico_chamados",
+    "public.lojas_amazon",
+    "public.registro_atividades",
+    "public.sp34_conferencias",
+    "public.sp34_feriados",
+    "public.sp34_leituras",
+    "public.sp35_alertas",
+    "public.sp35_execucoes",
+    "public.sp35_modelos",
+    "public.sp35_resumos",
+    "public.sp36_retrato_casos",
+    "public.sp36_retrato_cobertura",
+    "public.sp36_retratos_diarios",
+    "public.sp37_reunioes",
+    "public.tratativas"
+  ],
+  "legacy_tables": [],
+  "shared_tables": [
+    {
+      "table": "anexos",
+      "missing_columns": [],
+      "constraints_differ": true
+    },
+    {
+      "table": "atividades",
+      "missing_columns": [],
+      "constraints_differ": true
+    },
+    {
+      "table": "chamados",
+      "missing_columns": [
+        "loja_id",
+        "resumo",
+        "categoria_id",
+        "motivo_encerramento",
+        "ids_chamados_seller_central",
+        "sp34_reaberto_em"
+      ],
+      "constraints_differ": true
+    },
+    {
+      "table": "mensagens",
+      "missing_columns": [],
+      "constraints_differ": true
+    },
+    {
+      "table": "sellers",
+      "missing_columns": [],
+      "constraints_differ": false
+    },
+    {
+      "table": "tickets_zendesk",
+      "missing_columns": [
+        "ticket_anterior_id",
+        "motivo_vinculo",
+        "criado_em"
+      ],
+      "constraints_differ": true
+    },
+    {
+      "table": "usuarios",
+      "missing_columns": [],
+      "constraints_differ": true
+    }
+  ],
+  "missing_public_routines": [
+    "dashboard_status_leitura",
+    "forms_confirmar_seller",
+    "forms_criar_caso_processar",
+    "forms_criar_caso_processar_v3",
+    "forms_importar_links_drive",
+    "forms_vincular_loja",
+    "sp33_reprocessar",
+    "sp33_saude",
+    "sp34_caso",
+    "sp34_confirmar",
+    "sp34_painel",
+    "sp35_contexto",
+    "sp35_diagnostico",
+    "sp35_historico_alertas",
+    "sp35_notificacoes",
+    "sp35_painel",
+    "sp36_detalhes",
+    "sp36_detalhes_v2",
+    "sp36_relatorio",
+    "sp36_relatorio_v2",
+    "sp37_acompanhamento",
+    "sp37_criar",
+    "sp37_detalhe",
+    "sp37_historico",
+    "sp37_pauta",
+    "sp37_registro_ativo",
+    "sp37_salvar",
+    "sp37_salvar_acompanhamento"
+  ]
+}

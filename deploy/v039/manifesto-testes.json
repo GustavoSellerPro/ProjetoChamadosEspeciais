@@ -1,0 +1,4434 @@
+{
+  "views": [
+    {
+      "name": "sp34_casos",
+      "schema": "private",
+      "options": [
+        "security_invoker=true"
+      ]
+    },
+    {
+      "name": "sp35_alertas_atuais",
+      "schema": "private",
+      "options": [
+        "security_invoker=true"
+      ]
+    },
+    {
+      "name": "sp35_diagnosticos",
+      "schema": "private",
+      "options": [
+        "security_invoker=true"
+      ]
+    },
+    {
+      "name": "sp36_arvore",
+      "schema": "private",
+      "options": [
+        "security_invoker=true"
+      ]
+    },
+    {
+      "name": "sp36_classificados",
+      "schema": "private",
+      "options": [
+        "security_invoker=true"
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "rls": true,
+      "table": "anexos",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": "gen_random_uuid()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "chamado_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "nome_arquivo",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "caminho_arquivo",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "tipo_arquivo",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "criado_em",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX anexos_pkey ON public.anexos USING btree (id)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "anexos_chamado_id_fkey",
+          "definition": "FOREIGN KEY (chamado_id) REFERENCES chamados(id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "anexos_pkey",
+          "definition": "PRIMARY KEY (id)"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "table": "anexos_chamados",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": "gen_random_uuid()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "chamado_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "tratativa_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "nome_arquivo",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "url_arquivo",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "origem",
+          "type": "text",
+          "default": "'manual'::text",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "criado_por",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "criado_em",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        "CREATE INDEX anexos_chamado_idx ON public.anexos_chamados USING btree (chamado_id)",
+        "CREATE UNIQUE INDEX anexos_chamados_pkey ON public.anexos_chamados USING btree (id)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "anexos_chamados_chamado_id_fkey",
+          "definition": "FOREIGN KEY (chamado_id) REFERENCES chamados(id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "anexos_chamados_criado_por_fkey",
+          "definition": "FOREIGN KEY (criado_por) REFERENCES usuarios(id) ON DELETE SET NULL"
+        },
+        {
+          "name": "anexos_chamados_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "anexos_chamados_tratativa_id_fkey",
+          "definition": "FOREIGN KEY (tratativa_id) REFERENCES tratativas(id) ON DELETE SET NULL"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "table": "atividades",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": "gen_random_uuid()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "chamado_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "usuario_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "acao",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "detalhes",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "criado_em",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX atividades_pkey ON public.atividades USING btree (id)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "atividades_chamado_id_fkey",
+          "definition": "FOREIGN KEY (chamado_id) REFERENCES chamados(id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "atividades_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "atividades_usuario_id_fkey",
+          "definition": "FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE SET NULL"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "table": "categorias_amazon",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": "gen_random_uuid()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "nome",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "parent_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "ativo",
+          "type": "boolean",
+          "default": "true",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "ordem",
+          "type": "integer",
+          "default": "0",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "criado_em",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX categoria_nome_nivel_unico ON public.categorias_amazon USING btree (COALESCE(parent_id, '00000000-0000-0000-0000-000000000000'::uuid), lower(nome))",
+        "CREATE INDEX categoria_parent_idx ON public.categorias_amazon USING btree (parent_id, ordem)",
+        "CREATE UNIQUE INDEX categorias_amazon_pkey ON public.categorias_amazon USING btree (id)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "categorias_amazon_parent_id_fkey",
+          "definition": "FOREIGN KEY (parent_id) REFERENCES categorias_amazon(id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "categorias_amazon_pkey",
+          "definition": "PRIMARY KEY (id)"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "table": "chamados",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": "gen_random_uuid()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "seller_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "loja_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "titulo",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "descricao_original",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "descricao_formatada",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "resumo",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "categoria",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "categoria_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "default": "'Aguardando Amazon'::text",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "motivo_encerramento",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "responsavel_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "importante_reuniao",
+          "type": "boolean",
+          "default": "false",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "observacoes_internas",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "criado_em",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "atualizado_em",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "finalizado_em",
+          "type": "timestamp with time zone",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "ids_chamados_seller_central",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "sp34_reaberto_em",
+          "type": "timestamp with time zone",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        "CREATE INDEX chamados_atualizado_idx ON public.chamados USING btree (atualizado_em DESC)",
+        "CREATE INDEX chamados_loja_idx ON public.chamados USING btree (loja_id)",
+        "CREATE UNIQUE INDEX chamados_pkey ON public.chamados USING btree (id)",
+        "CREATE INDEX chamados_seller_idx ON public.chamados USING btree (seller_id)",
+        "CREATE INDEX chamados_status_idx ON public.chamados USING btree (status)",
+        "CREATE INDEX sp36_chamados_abertura ON public.chamados USING btree (criado_em)",
+        "CREATE INDEX sp36_chamados_finalizacao ON public.chamados USING btree (finalizado_em) WHERE (status = ANY (ARRAY['Finalizado'::text, 'Desistência'::text]))"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "chamado_requer_pessoa_ou_loja",
+          "definition": "CHECK (((seller_id IS NOT NULL) OR (loja_id IS NOT NULL)))"
+        },
+        {
+          "name": "chamados_categoria_id_fkey",
+          "definition": "FOREIGN KEY (categoria_id) REFERENCES categorias_amazon(id) ON DELETE SET NULL"
+        },
+        {
+          "name": "chamados_loja_id_fkey",
+          "definition": "FOREIGN KEY (loja_id) REFERENCES lojas_amazon(id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "chamados_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "chamados_responsavel_id_fkey",
+          "definition": "FOREIGN KEY (responsavel_id) REFERENCES usuarios(id) ON DELETE SET NULL"
+        },
+        {
+          "name": "chamados_seller_id_fkey",
+          "definition": "FOREIGN KEY (seller_id) REFERENCES sellers(id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "chamados_status_check",
+          "definition": "CHECK ((status = ANY (ARRAY['Aguardando Amazon'::text, 'Pendente Seller'::text, 'Finalizado'::text, 'Desistência'::text])))"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "table": "entradas_forms",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": "gen_random_uuid()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "origem_id",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "recebido_em",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "nome",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "mcid",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "resumo",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "respostas",
+          "type": "jsonb",
+          "default": "'{}'::jsonb",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "default": "'pendente'::text",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "chamado_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "processado_em",
+          "type": "timestamp with time zone",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "origem_tipo",
+          "type": "text",
+          "default": "'novo'::text",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "resposta_em",
+          "type": "timestamp with time zone",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "seller_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "loja_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "cadastro_status",
+          "type": "text",
+          "default": "'aguardando'::text",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "cadastro_motivo",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "cadastro_atualizado_em",
+          "type": "timestamp with time zone",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        "CREATE INDEX entradas_forms_loja_id_idx ON public.entradas_forms USING btree (loja_id)",
+        "CREATE UNIQUE INDEX entradas_forms_origem_id_key ON public.entradas_forms USING btree (origem_id)",
+        "CREATE UNIQUE INDEX entradas_forms_pkey ON public.entradas_forms USING btree (id)",
+        "CREATE INDEX entradas_forms_seller_id_idx ON public.entradas_forms USING btree (seller_id)",
+        "CREATE INDEX entradas_forms_status_recebido_idx ON public.entradas_forms USING btree (status, recebido_em DESC)",
+        "CREATE INDEX entradas_forms_tipo_status_idx ON public.entradas_forms USING btree (origem_tipo, status, recebido_em DESC)",
+        "CREATE INDEX sp32_forms_data_idx ON public.entradas_forms USING btree (resposta_em) WHERE (origem_tipo = 'novo'::text)",
+        "CREATE UNIQUE INDEX sp32_forms_origem_data_uidx ON public.entradas_forms USING btree (split_part(origem_id, ':'::text, 2), split_part(origem_id, ':'::text, 3), resposta_em) WHERE ((origem_tipo = 'novo'::text) AND (resposta_em IS NOT NULL))",
+        "CREATE INDEX sp33_forms_pendentes ON public.entradas_forms USING btree (cadastro_status, recebido_em DESC) WHERE ((origem_tipo = 'novo'::text) AND (status = 'pendente'::text))"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "entradas_forms_cadastro_status_check",
+          "definition": "CHECK ((cadastro_status = ANY (ARRAY['aguardando'::text, 'automatico'::text, 'revisao'::text, 'manual'::text, 'nao_aplicavel'::text])))"
+        },
+        {
+          "name": "entradas_forms_chamado_id_fkey",
+          "definition": "FOREIGN KEY (chamado_id) REFERENCES chamados(id)"
+        },
+        {
+          "name": "entradas_forms_loja_id_fkey",
+          "definition": "FOREIGN KEY (loja_id) REFERENCES lojas_amazon(id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "entradas_forms_origem_id_key",
+          "definition": "UNIQUE (origem_id)"
+        },
+        {
+          "name": "entradas_forms_origem_tipo_check",
+          "definition": "CHECK ((origem_tipo = ANY (ARRAY['historico'::text, 'novo'::text])))"
+        },
+        {
+          "name": "entradas_forms_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "entradas_forms_seller_id_fkey",
+          "definition": "FOREIGN KEY (seller_id) REFERENCES sellers(id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "entradas_forms_status_check",
+          "definition": "CHECK ((status = ANY (ARRAY['pendente'::text, 'processado'::text, 'arquivado'::text])))"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "table": "eventos_sistema",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": "gen_random_uuid()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "ocorrido_em",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "origem",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "operacao",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "nivel",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "codigo",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "duracao_ms",
+          "type": "integer",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "http_status",
+          "type": "integer",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "inseridos",
+          "type": "integer",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "existentes",
+          "type": "integer",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "correlacao",
+          "type": "uuid",
+          "default": "gen_random_uuid()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "ator_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX eventos_sistema_pkey ON public.eventos_sistema USING btree (id)",
+        "CREATE INDEX sp33_eventos_data ON public.eventos_sistema USING btree (ocorrido_em DESC, id DESC)",
+        "CREATE INDEX sp33_eventos_nivel ON public.eventos_sistema USING btree (nivel, ocorrido_em DESC, id DESC)",
+        "CREATE INDEX sp33_eventos_origem ON public.eventos_sistema USING btree (origem, ocorrido_em DESC, id DESC)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "eventos_sistema_codigo_check",
+          "definition": "CHECK ((codigo = ANY (ARRAY['FORM_OK'::text, 'FORM_001'::text, 'FORM_003'::text, 'FORM_004'::text, 'FORM_005'::text, 'CAD_OK'::text, 'CAD_001'::text, 'CAD_002'::text, 'CAD_RETRY'::text, 'AUTH_OK'::text, 'AUTH_001'::text, 'SYS_001'::text, 'PING_OK'::text])))"
+        },
+        {
+          "name": "eventos_sistema_duracao_ms_check",
+          "definition": "CHECK (((duracao_ms >= 0) AND (duracao_ms <= 3600000)))"
+        },
+        {
+          "name": "eventos_sistema_existentes_check",
+          "definition": "CHECK (((existentes >= 0) AND (existentes <= 25)))"
+        },
+        {
+          "name": "eventos_sistema_http_status_check",
+          "definition": "CHECK (((http_status >= 100) AND (http_status <= 599)))"
+        },
+        {
+          "name": "eventos_sistema_inseridos_check",
+          "definition": "CHECK (((inseridos >= 0) AND (inseridos <= 25)))"
+        },
+        {
+          "name": "eventos_sistema_nivel_check",
+          "definition": "CHECK ((nivel = ANY (ARRAY['sucesso'::text, 'informacao'::text, 'alerta'::text, 'erro'::text])))"
+        },
+        {
+          "name": "eventos_sistema_operacao_check",
+          "definition": "CHECK ((operacao = ANY (ARRAY['recebimento'::text, 'solicitacao'::text, 'cadastro'::text, 'reprocessamento'::text, 'heartbeat'::text])))"
+        },
+        {
+          "name": "eventos_sistema_origem_check",
+          "definition": "CHECK ((origem = ANY (ARRAY['receber-formulario'::text, 'gerenciar-funcionarios'::text, 'criar-funcionario'::text, 'definir-senha'::text, 'cadastro_automatico'::text, 'apps_script'::text])))"
+        },
+        {
+          "name": "eventos_sistema_pkey",
+          "definition": "PRIMARY KEY (id)"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "table": "formularios_recebidos",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": "gen_random_uuid()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "chave_origem",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "origem",
+          "type": "text",
+          "default": "'google_forms'::text",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "recebido_em",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "enviado_em",
+          "type": "timestamp with time zone",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "respostas",
+          "type": "jsonb",
+          "default": "'{}'::jsonb",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "nome",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "loja",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "mcid",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "cnpj",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "email",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "telefone",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "resumo",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "anexos_links",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "default": "'novo'::text",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "chamado_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "processado_por",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "processado_em",
+          "type": "timestamp with time zone",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX formularios_recebidos_chave_origem_key ON public.formularios_recebidos USING btree (chave_origem)",
+        "CREATE UNIQUE INDEX formularios_recebidos_pkey ON public.formularios_recebidos USING btree (id)",
+        "CREATE INDEX formularios_status_idx ON public.formularios_recebidos USING btree (status, recebido_em DESC)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "formularios_recebidos_chamado_id_fkey",
+          "definition": "FOREIGN KEY (chamado_id) REFERENCES chamados(id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "formularios_recebidos_chave_origem_key",
+          "definition": "UNIQUE (chave_origem)"
+        },
+        {
+          "name": "formularios_recebidos_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "formularios_recebidos_processado_por_fkey",
+          "definition": "FOREIGN KEY (processado_por) REFERENCES usuarios(id) ON DELETE SET NULL"
+        },
+        {
+          "name": "formularios_recebidos_status_check",
+          "definition": "CHECK ((status = ANY (ARRAY['novo'::text, 'em_analise'::text, 'aprovado'::text, 'descartado'::text])))"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "table": "historico_chamados",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": "gen_random_uuid()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "chamado_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "tipo_evento",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "descricao",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "ticket_zendesk_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "responsavel_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "criado_em",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        "CREATE INDEX historico_chamado_idx ON public.historico_chamados USING btree (chamado_id, criado_em DESC)",
+        "CREATE UNIQUE INDEX historico_chamados_pkey ON public.historico_chamados USING btree (id)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "historico_chamados_chamado_id_fkey",
+          "definition": "FOREIGN KEY (chamado_id) REFERENCES chamados(id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "historico_chamados_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "historico_chamados_responsavel_id_fkey",
+          "definition": "FOREIGN KEY (responsavel_id) REFERENCES usuarios(id) ON DELETE SET NULL"
+        },
+        {
+          "name": "historico_chamados_ticket_zendesk_id_fkey",
+          "definition": "FOREIGN KEY (ticket_zendesk_id) REFERENCES tickets_zendesk(id) ON DELETE SET NULL"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "table": "lojas_amazon",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": "gen_random_uuid()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "seller_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "mcid",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "nome_loja",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "cnpj",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "email_conta",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "telefone_conta",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "criado_em",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "atualizado_em",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "situacao_conta",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX lojas_amazon_pkey ON public.lojas_amazon USING btree (id)",
+        "CREATE UNIQUE INDEX lojas_mcid_unico ON public.lojas_amazon USING btree (upper(btrim(mcid))) WHERE ((mcid IS NOT NULL) AND (btrim(mcid) <> ''::text))",
+        "CREATE INDEX lojas_seller_idx ON public.lojas_amazon USING btree (seller_id)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "lojas_amazon_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "lojas_amazon_seller_id_fkey",
+          "definition": "FOREIGN KEY (seller_id) REFERENCES sellers(id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "lojas_amazon_situacao_conta_check",
+          "definition": "CHECK (((situacao_conta IS NULL) OR (situacao_conta = ANY (ARRAY['Conta não criada'::text, 'Criação em andamento'::text, 'Criação bloqueada'::text, 'Conta ativa'::text]))))"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "table": "mensagens",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": "gen_random_uuid()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "chamado_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "ticket_zendesk_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "origem",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "conteudo",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "data_mensagem",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "criado_em",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        "CREATE INDEX mensagens_chamado_idx ON public.mensagens USING btree (chamado_id)",
+        "CREATE UNIQUE INDEX mensagens_pkey ON public.mensagens USING btree (id)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "mensagens_chamado_id_fkey",
+          "definition": "FOREIGN KEY (chamado_id) REFERENCES chamados(id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "mensagens_origem_check",
+          "definition": "CHECK ((origem = ANY (ARRAY['Amazon'::text, 'Seller'::text, 'Seller Pro'::text])))"
+        },
+        {
+          "name": "mensagens_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "mensagens_ticket_zendesk_id_fkey",
+          "definition": "FOREIGN KEY (ticket_zendesk_id) REFERENCES tickets_zendesk(id) ON DELETE SET NULL"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "table": "registro_atividades",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": "gen_random_uuid()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "ocorrido_em",
+          "type": "timestamp with time zone",
+          "default": "clock_timestamp()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "ator_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "origem",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "tabela",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "registro_id",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "acao",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "campos",
+          "type": "text[]",
+          "default": "ARRAY[]::text[]",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "anterior",
+          "type": "jsonb",
+          "default": "'{}'::jsonb",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "atual",
+          "type": "jsonb",
+          "default": "'{}'::jsonb",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        "CREATE INDEX registro_atividades_data_idx ON public.registro_atividades USING btree (ocorrido_em DESC, id DESC)",
+        "CREATE UNIQUE INDEX registro_atividades_pkey ON public.registro_atividades USING btree (id)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "registro_atividades_acao_check",
+          "definition": "CHECK ((acao = ANY (ARRAY['INSERT'::text, 'UPDATE'::text, 'DELETE'::text])))"
+        },
+        {
+          "name": "registro_atividades_origem_check",
+          "definition": "CHECK ((origem = ANY (ARRAY['usuario'::text, 'servico'::text, 'sql_ou_sistema'::text])))"
+        },
+        {
+          "name": "registro_atividades_pkey",
+          "definition": "PRIMARY KEY (id)"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "table": "sellers",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": "gen_random_uuid()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "nome",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "nome_loja",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "email",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "telefone",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "mcid",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "cnpj",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "criado_em",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        "CREATE INDEX sellers_nome_idx ON public.sellers USING btree (nome)",
+        "CREATE UNIQUE INDEX sellers_pkey ON public.sellers USING btree (id)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "sellers_pkey",
+          "definition": "PRIMARY KEY (id)"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "table": "sp34_conferencias",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "chamado_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "dia",
+          "type": "date",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "conferido_em",
+          "type": "timestamp with time zone",
+          "default": "clock_timestamp()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "ator_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX sp34_conferencias_pkey ON public.sp34_conferencias USING btree (chamado_id, dia)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "sp34_conferencias_ator_id_fkey",
+          "definition": "FOREIGN KEY (ator_id) REFERENCES usuarios(id) ON DELETE SET NULL"
+        },
+        {
+          "name": "sp34_conferencias_chamado_id_fkey",
+          "definition": "FOREIGN KEY (chamado_id) REFERENCES chamados(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "sp34_conferencias_pkey",
+          "definition": "PRIMARY KEY (chamado_id, dia)"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "table": "sp34_feriados",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "dia",
+          "type": "date",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "descricao",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX sp34_feriados_pkey ON public.sp34_feriados USING btree (dia)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "sp34_feriados_descricao_check",
+          "definition": "CHECK (((length(btrim(descricao)) >= 1) AND (length(btrim(descricao)) <= 120)))"
+        },
+        {
+          "name": "sp34_feriados_pkey",
+          "definition": "PRIMARY KEY (dia)"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "table": "sp34_leituras",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "usuario_id",
+          "type": "uuid",
+          "default": "auth.uid()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "chave",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "lido_em",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX sp34_leituras_pkey ON public.sp34_leituras USING btree (usuario_id, chave)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "sp34_leituras_chave_check",
+          "definition": "CHECK (((length(chave) >= 1) AND (length(chave) <= 200)))"
+        },
+        {
+          "name": "sp34_leituras_pkey",
+          "definition": "PRIMARY KEY (usuario_id, chave)"
+        },
+        {
+          "name": "sp34_leituras_usuario_id_fkey",
+          "definition": "FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "table": "sp35_alertas",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "chave",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "tipo",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "chamado_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "detectado_em",
+          "type": "timestamp with time zone",
+          "default": "clock_timestamp()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "ultimo_visto_em",
+          "type": "timestamp with time zone",
+          "default": "clock_timestamp()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "encerrado_em",
+          "type": "timestamp with time zone",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        "CREATE INDEX sp35_alertas_data ON public.sp35_alertas USING btree (detectado_em DESC, chave)",
+        "CREATE UNIQUE INDEX sp35_alertas_pkey ON public.sp35_alertas USING btree (chave)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "sp35_alertas_chamado_id_fkey",
+          "definition": "FOREIGN KEY (chamado_id) REFERENCES chamados(id) ON DELETE SET NULL"
+        },
+        {
+          "name": "sp35_alertas_chave_check",
+          "definition": "CHECK (((length(chave) >= 1) AND (length(chave) <= 200)))"
+        },
+        {
+          "name": "sp35_alertas_pkey",
+          "definition": "PRIMARY KEY (chave)"
+        },
+        {
+          "name": "sp35_alertas_tipo_check",
+          "definition": "CHECK ((tipo = ANY (ARRAY['idade'::text, 'cobranca'::text, 'conferencia'::text])))"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "table": "sp35_execucoes",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "default": null,
+          "identity": "a",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "iniciado_em",
+          "type": "timestamp with time zone",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "concluido_em",
+          "type": "timestamp with time zone",
+          "default": "clock_timestamp()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "estado",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "resumo_gerado",
+          "type": "boolean",
+          "default": "false",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "alertas_ativos",
+          "type": "integer",
+          "default": "0",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "novos_alertas",
+          "type": "integer",
+          "default": "0",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "codigo_erro",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        "CREATE INDEX sp35_execucoes_data ON public.sp35_execucoes USING btree (iniciado_em DESC, id DESC)",
+        "CREATE UNIQUE INDEX sp35_execucoes_pkey ON public.sp35_execucoes USING btree (id)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "sp35_execucoes_codigo_erro_check",
+          "definition": "CHECK (((codigo_erro IS NULL) OR (codigo_erro ~ '^[A-Z0-9]{5}$'::text)))"
+        },
+        {
+          "name": "sp35_execucoes_estado_check",
+          "definition": "CHECK ((estado = ANY (ARRAY['sucesso'::text, 'erro'::text, 'ignorado'::text])))"
+        },
+        {
+          "name": "sp35_execucoes_pkey",
+          "definition": "PRIMARY KEY (id)"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "table": "sp35_modelos",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": "gen_random_uuid()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "nome",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "destino",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "corpo",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "ativo",
+          "type": "boolean",
+          "default": "true",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "criado_em",
+          "type": "timestamp with time zone",
+          "default": "clock_timestamp()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "atualizado_em",
+          "type": "timestamp with time zone",
+          "default": "clock_timestamp()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "atualizado_por",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX sp35_modelos_nome ON public.sp35_modelos USING btree (lower(btrim(nome)))",
+        "CREATE UNIQUE INDEX sp35_modelos_pkey ON public.sp35_modelos USING btree (id)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "sp35_modelos_atualizado_por_fkey",
+          "definition": "FOREIGN KEY (atualizado_por) REFERENCES usuarios(id) ON DELETE SET NULL"
+        },
+        {
+          "name": "sp35_modelos_corpo_check",
+          "definition": "CHECK (((length(btrim(corpo)) >= 1) AND (length(btrim(corpo)) <= 8000)))"
+        },
+        {
+          "name": "sp35_modelos_destino_check",
+          "definition": "CHECK ((destino = ANY (ARRAY['Amazon'::text, 'Seller'::text])))"
+        },
+        {
+          "name": "sp35_modelos_nome_check",
+          "definition": "CHECK (((length(btrim(nome)) >= 1) AND (length(btrim(nome)) <= 120)))"
+        },
+        {
+          "name": "sp35_modelos_pkey",
+          "definition": "PRIMARY KEY (id)"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "table": "sp35_resumos",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "dia",
+          "type": "date",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "gerado_em",
+          "type": "timestamp with time zone",
+          "default": "clock_timestamp()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "indicadores",
+          "type": "jsonb",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX sp35_resumos_pkey ON public.sp35_resumos USING btree (dia)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "sp35_resumos_indicadores_check",
+          "definition": "CHECK ((jsonb_typeof(indicadores) = 'object'::text))"
+        },
+        {
+          "name": "sp35_resumos_pkey",
+          "definition": "PRIMARY KEY (dia)"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "table": "sp36_retrato_casos",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "dia",
+          "type": "date",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "chamado_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "conferido",
+          "type": "boolean",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "cobranca",
+          "type": "boolean",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        "CREATE INDEX sp36_retrato_casos_chamado ON public.sp36_retrato_casos USING btree (chamado_id, dia)",
+        "CREATE UNIQUE INDEX sp36_retrato_casos_pkey ON public.sp36_retrato_casos USING btree (dia, chamado_id)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "sp36_retrato_casos_dia_fkey",
+          "definition": "FOREIGN KEY (dia) REFERENCES sp36_retratos_diarios(dia) ON DELETE CASCADE"
+        },
+        {
+          "name": "sp36_retrato_casos_pkey",
+          "definition": "PRIMARY KEY (dia, chamado_id)"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "table": "sp36_retrato_cobertura",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "dia",
+          "type": "date",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX sp36_retrato_cobertura_pkey ON public.sp36_retrato_cobertura USING btree (dia)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "sp36_retrato_cobertura_dia_fkey",
+          "definition": "FOREIGN KEY (dia) REFERENCES sp36_retratos_diarios(dia) ON DELETE CASCADE"
+        },
+        {
+          "name": "sp36_retrato_cobertura_pkey",
+          "definition": "PRIMARY KEY (dia)"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "table": "sp36_retratos_diarios",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "dia",
+          "type": "date",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "observado_em",
+          "type": "timestamp with time zone",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "dia_util",
+          "type": "boolean",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "ativos",
+          "type": "integer",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "conferidos",
+          "type": "integer",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "cobrancas",
+          "type": "integer",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX sp36_retratos_diarios_pkey ON public.sp36_retratos_diarios USING btree (dia)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "sp36_retratos_diarios_ativos_check",
+          "definition": "CHECK ((ativos >= 0))"
+        },
+        {
+          "name": "sp36_retratos_diarios_check",
+          "definition": "CHECK (((conferidos >= 0) AND (conferidos <= ativos)))"
+        },
+        {
+          "name": "sp36_retratos_diarios_check1",
+          "definition": "CHECK (((cobrancas >= 0) AND (cobrancas <= ativos)))"
+        },
+        {
+          "name": "sp36_retratos_diarios_pkey",
+          "definition": "PRIMARY KEY (dia)"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "table": "sp37_reunioes",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": "gen_random_uuid()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "dia",
+          "type": "date",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "titulo",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "pauta",
+          "type": "jsonb",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "notas",
+          "type": "jsonb",
+          "default": "'{}'::jsonb",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "estado",
+          "type": "text",
+          "default": "'aberta'::text",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "revisao",
+          "type": "integer",
+          "default": "1",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "criado_em",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "atualizado_em",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "criado_por",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "atualizado_por",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        "CREATE INDEX sp37_reunioes_data ON public.sp37_reunioes USING btree (dia DESC, criado_em DESC, id)",
+        "CREATE UNIQUE INDEX sp37_reunioes_pkey ON public.sp37_reunioes USING btree (id)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "sp37_reunioes_atualizado_por_fkey",
+          "definition": "FOREIGN KEY (atualizado_por) REFERENCES usuarios(id) ON DELETE SET NULL"
+        },
+        {
+          "name": "sp37_reunioes_criado_por_fkey",
+          "definition": "FOREIGN KEY (criado_por) REFERENCES usuarios(id) ON DELETE SET NULL"
+        },
+        {
+          "name": "sp37_reunioes_estado_check",
+          "definition": "CHECK ((estado = ANY (ARRAY['aberta'::text, 'concluida'::text])))"
+        },
+        {
+          "name": "sp37_reunioes_notas_check",
+          "definition": "CHECK ((jsonb_typeof(notas) = 'object'::text))"
+        },
+        {
+          "name": "sp37_reunioes_pauta_check",
+          "definition": "CHECK (((jsonb_typeof(pauta) = 'array'::text) AND ((jsonb_array_length(pauta) >= 1) AND (jsonb_array_length(pauta) <= 500))))"
+        },
+        {
+          "name": "sp37_reunioes_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "sp37_reunioes_revisao_check",
+          "definition": "CHECK ((revisao > 0))"
+        },
+        {
+          "name": "sp37_reunioes_titulo_check",
+          "definition": "CHECK (((length(btrim(titulo)) >= 1) AND (length(btrim(titulo)) <= 150)))"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "table": "tickets_zendesk",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": "gen_random_uuid()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "chamado_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "ticket_id",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "ticket_anterior_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "motivo_vinculo",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "url_ticket",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "status_zendesk",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "ultima_resposta_amazon",
+          "type": "timestamp with time zone",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "ultima_cobranca",
+          "type": "timestamp with time zone",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "atualizado_em",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "criado_em",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        "CREATE INDEX sp34_tickets_caso ON public.tickets_zendesk USING btree (chamado_id, criado_em DESC)",
+        "CREATE INDEX tickets_anterior_idx ON public.tickets_zendesk USING btree (ticket_anterior_id)",
+        "CREATE INDEX tickets_chamado_idx ON public.tickets_zendesk USING btree (chamado_id)",
+        "CREATE UNIQUE INDEX tickets_zendesk_pkey ON public.tickets_zendesk USING btree (id)",
+        "CREATE UNIQUE INDEX tickets_zendesk_ticket_id_key ON public.tickets_zendesk USING btree (ticket_id)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "ticket_nao_se_vincula_a_si",
+          "definition": "CHECK (((ticket_anterior_id IS NULL) OR (ticket_anterior_id <> id)))"
+        },
+        {
+          "name": "tickets_zendesk_chamado_id_fkey",
+          "definition": "FOREIGN KEY (chamado_id) REFERENCES chamados(id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "tickets_zendesk_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "tickets_zendesk_ticket_anterior_id_fkey",
+          "definition": "FOREIGN KEY (ticket_anterior_id) REFERENCES tickets_zendesk(id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "tickets_zendesk_ticket_id_key",
+          "definition": "UNIQUE (ticket_id)"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "table": "tratativas",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": "gen_random_uuid()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "chamado_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "ticket_zendesk_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "autor_tipo",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "mensagem",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "responsavel_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "criado_em",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        "CREATE INDEX sp34_tratativas_caso_data ON public.tratativas USING btree (chamado_id, criado_em DESC, id DESC)",
+        "CREATE INDEX sp34_tratativas_enviadas ON public.tratativas USING btree (criado_em, responsavel_id) WHERE (autor_tipo = 'Seller Pro'::text)",
+        "CREATE INDEX sp36_tratativas_data ON public.tratativas USING btree (criado_em) WHERE (autor_tipo = ANY (ARRAY['Seller Pro'::text, 'Amazon'::text]))",
+        "CREATE INDEX tratativas_chamado_idx ON public.tratativas USING btree (chamado_id, criado_em DESC)",
+        "CREATE UNIQUE INDEX tratativas_pkey ON public.tratativas USING btree (id)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "tratativas_autor_tipo_check",
+          "definition": "CHECK ((autor_tipo = ANY (ARRAY['Amazon'::text, 'Seller Pro'::text])))"
+        },
+        {
+          "name": "tratativas_chamado_id_fkey",
+          "definition": "FOREIGN KEY (chamado_id) REFERENCES chamados(id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "tratativas_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "tratativas_responsavel_id_fkey",
+          "definition": "FOREIGN KEY (responsavel_id) REFERENCES usuarios(id) ON DELETE SET NULL"
+        },
+        {
+          "name": "tratativas_ticket_zendesk_id_fkey",
+          "definition": "FOREIGN KEY (ticket_zendesk_id) REFERENCES tickets_zendesk(id) ON DELETE SET NULL"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "table": "usuarios",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "nome",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "email",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "cargo",
+          "type": "text",
+          "default": "'usuario'::text",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "ativo",
+          "type": "boolean",
+          "default": "true",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "precisa_trocar_senha",
+          "type": "boolean",
+          "default": "true",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "criado_em",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX usuarios_email_unico ON public.usuarios USING btree (lower(email))",
+        "CREATE UNIQUE INDEX usuarios_pkey ON public.usuarios USING btree (id)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "usuarios_cargo_check",
+          "definition": "CHECK ((cargo = ANY (ARRAY['admin'::text, 'usuario'::text])))"
+        },
+        {
+          "name": "usuarios_id_fkey",
+          "definition": "FOREIGN KEY (id) REFERENCES auth.users(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "usuarios_pkey",
+          "definition": "PRIMARY KEY (id)"
+        }
+      ]
+    }
+  ],
+  "policies": [
+    {
+      "cmd": "INSERT",
+      "qual": null,
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "anexos",
+      "permissive": "PERMISSIVE",
+      "policyname": "criar_anexos",
+      "schemaname": "public",
+      "with_check": "( SELECT private.usuario_autenticado_ativo() AS usuario_autenticado_ativo)"
+    },
+    {
+      "cmd": "UPDATE",
+      "qual": "( SELECT private.usuario_autenticado_ativo() AS usuario_autenticado_ativo)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "anexos",
+      "permissive": "PERMISSIVE",
+      "policyname": "editar_anexos",
+      "schemaname": "public",
+      "with_check": "( SELECT private.usuario_autenticado_ativo() AS usuario_autenticado_ativo)"
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "( SELECT private.usuario_autenticado_ativo() AS usuario_autenticado_ativo)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "anexos",
+      "permissive": "PERMISSIVE",
+      "policyname": "ler_anexos",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "qual": "( SELECT private.dashboard_admin() AS dashboard_admin)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "anexos",
+      "permissive": "RESTRICTIVE",
+      "policyname": "sp28_apenas_admin",
+      "schemaname": "public",
+      "with_check": "( SELECT private.dashboard_admin() AS dashboard_admin)"
+    },
+    {
+      "cmd": "ALL",
+      "qual": "false",
+      "roles": [
+        "anon"
+      ],
+      "tablename": "anexos",
+      "permissive": "RESTRICTIVE",
+      "policyname": "sp28_sem_anon",
+      "schemaname": "public",
+      "with_check": "false"
+    },
+    {
+      "cmd": "INSERT",
+      "qual": null,
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "anexos_chamados",
+      "permissive": "PERMISSIVE",
+      "policyname": "criar_anexos_chamados",
+      "schemaname": "public",
+      "with_check": "( SELECT private.usuario_autenticado_ativo() AS usuario_autenticado_ativo)"
+    },
+    {
+      "cmd": "UPDATE",
+      "qual": "( SELECT private.usuario_autenticado_ativo() AS usuario_autenticado_ativo)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "anexos_chamados",
+      "permissive": "PERMISSIVE",
+      "policyname": "editar_anexos_chamados",
+      "schemaname": "public",
+      "with_check": "( SELECT private.usuario_autenticado_ativo() AS usuario_autenticado_ativo)"
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "( SELECT private.usuario_autenticado_ativo() AS usuario_autenticado_ativo)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "anexos_chamados",
+      "permissive": "PERMISSIVE",
+      "policyname": "ler_anexos_chamados",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "qual": "( SELECT private.dashboard_admin() AS dashboard_admin)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "anexos_chamados",
+      "permissive": "RESTRICTIVE",
+      "policyname": "sp28_apenas_admin",
+      "schemaname": "public",
+      "with_check": "( SELECT private.dashboard_admin() AS dashboard_admin)"
+    },
+    {
+      "cmd": "ALL",
+      "qual": "false",
+      "roles": [
+        "anon"
+      ],
+      "tablename": "anexos_chamados",
+      "permissive": "RESTRICTIVE",
+      "policyname": "sp28_sem_anon",
+      "schemaname": "public",
+      "with_check": "false"
+    },
+    {
+      "cmd": "INSERT",
+      "qual": null,
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "atividades",
+      "permissive": "PERMISSIVE",
+      "policyname": "criar_atividades",
+      "schemaname": "public",
+      "with_check": "( SELECT private.usuario_autenticado_ativo() AS usuario_autenticado_ativo)"
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "( SELECT private.usuario_autenticado_ativo() AS usuario_autenticado_ativo)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "atividades",
+      "permissive": "PERMISSIVE",
+      "policyname": "ler_atividades",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "qual": "( SELECT private.dashboard_admin() AS dashboard_admin)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "atividades",
+      "permissive": "RESTRICTIVE",
+      "policyname": "sp28_apenas_admin",
+      "schemaname": "public",
+      "with_check": "( SELECT private.dashboard_admin() AS dashboard_admin)"
+    },
+    {
+      "cmd": "ALL",
+      "qual": "false",
+      "roles": [
+        "anon"
+      ],
+      "tablename": "atividades",
+      "permissive": "RESTRICTIVE",
+      "policyname": "sp28_sem_anon",
+      "schemaname": "public",
+      "with_check": "false"
+    },
+    {
+      "cmd": "INSERT",
+      "qual": null,
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "categorias_amazon",
+      "permissive": "PERMISSIVE",
+      "policyname": "categorias_criar",
+      "schemaname": "public",
+      "with_check": "( SELECT private.eh_admin() AS eh_admin)"
+    },
+    {
+      "cmd": "UPDATE",
+      "qual": "( SELECT private.eh_admin() AS eh_admin)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "categorias_amazon",
+      "permissive": "PERMISSIVE",
+      "policyname": "categorias_editar",
+      "schemaname": "public",
+      "with_check": "( SELECT private.eh_admin() AS eh_admin)"
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "( SELECT private.usuario_autenticado_ativo() AS usuario_autenticado_ativo)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "categorias_amazon",
+      "permissive": "PERMISSIVE",
+      "policyname": "categorias_leitura",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "qual": "( SELECT private.dashboard_admin() AS dashboard_admin)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "categorias_amazon",
+      "permissive": "RESTRICTIVE",
+      "policyname": "sp28_apenas_admin",
+      "schemaname": "public",
+      "with_check": "( SELECT private.dashboard_admin() AS dashboard_admin)"
+    },
+    {
+      "cmd": "ALL",
+      "qual": "false",
+      "roles": [
+        "anon"
+      ],
+      "tablename": "categorias_amazon",
+      "permissive": "RESTRICTIVE",
+      "policyname": "sp28_sem_anon",
+      "schemaname": "public",
+      "with_check": "false"
+    },
+    {
+      "cmd": "INSERT",
+      "qual": null,
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "chamados",
+      "permissive": "PERMISSIVE",
+      "policyname": "criar_chamados",
+      "schemaname": "public",
+      "with_check": "( SELECT private.usuario_autenticado_ativo() AS usuario_autenticado_ativo)"
+    },
+    {
+      "cmd": "UPDATE",
+      "qual": "( SELECT private.usuario_autenticado_ativo() AS usuario_autenticado_ativo)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "chamados",
+      "permissive": "PERMISSIVE",
+      "policyname": "editar_chamados",
+      "schemaname": "public",
+      "with_check": "( SELECT private.usuario_autenticado_ativo() AS usuario_autenticado_ativo)"
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "( SELECT private.usuario_autenticado_ativo() AS usuario_autenticado_ativo)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "chamados",
+      "permissive": "PERMISSIVE",
+      "policyname": "ler_chamados",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "qual": "( SELECT private.dashboard_admin() AS dashboard_admin)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "chamados",
+      "permissive": "RESTRICTIVE",
+      "policyname": "sp28_apenas_admin",
+      "schemaname": "public",
+      "with_check": "( SELECT private.dashboard_admin() AS dashboard_admin)"
+    },
+    {
+      "cmd": "ALL",
+      "qual": "false",
+      "roles": [
+        "anon"
+      ],
+      "tablename": "chamados",
+      "permissive": "RESTRICTIVE",
+      "policyname": "sp28_sem_anon",
+      "schemaname": "public",
+      "with_check": "false"
+    },
+    {
+      "cmd": "DELETE",
+      "qual": "( SELECT private.dashboard_admin() AS dashboard_admin)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "chamados",
+      "permissive": "PERMISSIVE",
+      "policyname": "sp32_admin_delete",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "DELETE",
+      "qual": "( SELECT private.dashboard_admin() AS dashboard_admin)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "chamados",
+      "permissive": "RESTRICTIVE",
+      "policyname": "sp32_admin_delete_guard",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "UPDATE",
+      "qual": "( SELECT private.dashboard_admin() AS dashboard_admin)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "entradas_forms",
+      "permissive": "PERMISSIVE",
+      "policyname": "entradas_forms_atualizar",
+      "schemaname": "public",
+      "with_check": "( SELECT private.dashboard_admin() AS dashboard_admin)"
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "( SELECT private.dashboard_admin() AS dashboard_admin)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "entradas_forms",
+      "permissive": "PERMISSIVE",
+      "policyname": "entradas_forms_ler",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "qual": "( SELECT private.dashboard_admin() AS dashboard_admin)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "entradas_forms",
+      "permissive": "RESTRICTIVE",
+      "policyname": "sp28_apenas_admin",
+      "schemaname": "public",
+      "with_check": "( SELECT private.dashboard_admin() AS dashboard_admin)"
+    },
+    {
+      "cmd": "ALL",
+      "qual": "false",
+      "roles": [
+        "anon"
+      ],
+      "tablename": "entradas_forms",
+      "permissive": "RESTRICTIVE",
+      "policyname": "sp28_sem_anon",
+      "schemaname": "public",
+      "with_check": "false"
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "( SELECT private.dashboard_admin() AS dashboard_admin)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "eventos_sistema",
+      "permissive": "PERMISSIVE",
+      "policyname": "sp33_eventos_admin",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "UPDATE",
+      "qual": "( SELECT private.eh_admin() AS eh_admin)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "formularios_recebidos",
+      "permissive": "PERMISSIVE",
+      "policyname": "forms_editar",
+      "schemaname": "public",
+      "with_check": "( SELECT private.eh_admin() AS eh_admin)"
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "( SELECT private.usuario_autenticado_ativo() AS usuario_autenticado_ativo)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "formularios_recebidos",
+      "permissive": "PERMISSIVE",
+      "policyname": "forms_leitura",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "qual": "( SELECT private.dashboard_admin() AS dashboard_admin)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "formularios_recebidos",
+      "permissive": "RESTRICTIVE",
+      "policyname": "sp28_apenas_admin",
+      "schemaname": "public",
+      "with_check": "( SELECT private.dashboard_admin() AS dashboard_admin)"
+    },
+    {
+      "cmd": "ALL",
+      "qual": "false",
+      "roles": [
+        "anon"
+      ],
+      "tablename": "formularios_recebidos",
+      "permissive": "RESTRICTIVE",
+      "policyname": "sp28_sem_anon",
+      "schemaname": "public",
+      "with_check": "false"
+    },
+    {
+      "cmd": "INSERT",
+      "qual": null,
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "historico_chamados",
+      "permissive": "PERMISSIVE",
+      "policyname": "criar_historico_chamados",
+      "schemaname": "public",
+      "with_check": "( SELECT private.usuario_autenticado_ativo() AS usuario_autenticado_ativo)"
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "( SELECT private.usuario_autenticado_ativo() AS usuario_autenticado_ativo)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "historico_chamados",
+      "permissive": "PERMISSIVE",
+      "policyname": "ler_historico_chamados",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "qual": "( SELECT private.dashboard_admin() AS dashboard_admin)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "historico_chamados",
+      "permissive": "RESTRICTIVE",
+      "policyname": "sp28_apenas_admin",
+      "schemaname": "public",
+      "with_check": "( SELECT private.dashboard_admin() AS dashboard_admin)"
+    },
+    {
+      "cmd": "ALL",
+      "qual": "false",
+      "roles": [
+        "anon"
+      ],
+      "tablename": "historico_chamados",
+      "permissive": "RESTRICTIVE",
+      "policyname": "sp28_sem_anon",
+      "schemaname": "public",
+      "with_check": "false"
+    },
+    {
+      "cmd": "INSERT",
+      "qual": null,
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "lojas_amazon",
+      "permissive": "PERMISSIVE",
+      "policyname": "criar_lojas_amazon",
+      "schemaname": "public",
+      "with_check": "( SELECT private.usuario_autenticado_ativo() AS usuario_autenticado_ativo)"
+    },
+    {
+      "cmd": "UPDATE",
+      "qual": "( SELECT private.usuario_autenticado_ativo() AS usuario_autenticado_ativo)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "lojas_amazon",
+      "permissive": "PERMISSIVE",
+      "policyname": "editar_lojas_amazon",
+      "schemaname": "public",
+      "with_check": "( SELECT private.usuario_autenticado_ativo() AS usuario_autenticado_ativo)"
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "( SELECT private.usuario_autenticado_ativo() AS usuario_autenticado_ativo)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "lojas_amazon",
+      "permissive": "PERMISSIVE",
+      "policyname": "ler_lojas_amazon",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "qual": "( SELECT private.dashboard_admin() AS dashboard_admin)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "lojas_amazon",
+      "permissive": "RESTRICTIVE",
+      "policyname": "sp28_apenas_admin",
+      "schemaname": "public",
+      "with_check": "( SELECT private.dashboard_admin() AS dashboard_admin)"
+    },
+    {
+      "cmd": "ALL",
+      "qual": "false",
+      "roles": [
+        "anon"
+      ],
+      "tablename": "lojas_amazon",
+      "permissive": "RESTRICTIVE",
+      "policyname": "sp28_sem_anon",
+      "schemaname": "public",
+      "with_check": "false"
+    },
+    {
+      "cmd": "DELETE",
+      "qual": "( SELECT private.dashboard_admin() AS dashboard_admin)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "lojas_amazon",
+      "permissive": "PERMISSIVE",
+      "policyname": "sp32_admin_delete",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "DELETE",
+      "qual": "( SELECT private.dashboard_admin() AS dashboard_admin)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "lojas_amazon",
+      "permissive": "RESTRICTIVE",
+      "policyname": "sp32_admin_delete_guard",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "INSERT",
+      "qual": null,
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "mensagens",
+      "permissive": "PERMISSIVE",
+      "policyname": "criar_mensagens",
+      "schemaname": "public",
+      "with_check": "( SELECT private.usuario_autenticado_ativo() AS usuario_autenticado_ativo)"
+    },
+    {
+      "cmd": "UPDATE",
+      "qual": "( SELECT private.usuario_autenticado_ativo() AS usuario_autenticado_ativo)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "mensagens",
+      "permissive": "PERMISSIVE",
+      "policyname": "editar_mensagens",
+      "schemaname": "public",
+      "with_check": "( SELECT private.usuario_autenticado_ativo() AS usuario_autenticado_ativo)"
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "( SELECT private.usuario_autenticado_ativo() AS usuario_autenticado_ativo)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "mensagens",
+      "permissive": "PERMISSIVE",
+      "policyname": "ler_mensagens",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "qual": "( SELECT private.dashboard_admin() AS dashboard_admin)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "mensagens",
+      "permissive": "RESTRICTIVE",
+      "policyname": "sp28_apenas_admin",
+      "schemaname": "public",
+      "with_check": "( SELECT private.dashboard_admin() AS dashboard_admin)"
+    },
+    {
+      "cmd": "ALL",
+      "qual": "false",
+      "roles": [
+        "anon"
+      ],
+      "tablename": "mensagens",
+      "permissive": "RESTRICTIVE",
+      "policyname": "sp28_sem_anon",
+      "schemaname": "public",
+      "with_check": "false"
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "( SELECT private.dashboard_admin() AS dashboard_admin)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "registro_atividades",
+      "permissive": "PERMISSIVE",
+      "policyname": "sp32_auditoria_leitura_admin",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "qual": "( SELECT private.dashboard_admin() AS dashboard_admin)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "registro_atividades",
+      "permissive": "RESTRICTIVE",
+      "policyname": "sp32_auditoria_restrita",
+      "schemaname": "public",
+      "with_check": "false"
+    },
+    {
+      "cmd": "ALL",
+      "qual": "false",
+      "roles": [
+        "anon"
+      ],
+      "tablename": "registro_atividades",
+      "permissive": "RESTRICTIVE",
+      "policyname": "sp32_auditoria_sem_anon",
+      "schemaname": "public",
+      "with_check": "false"
+    },
+    {
+      "cmd": "INSERT",
+      "qual": null,
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "sellers",
+      "permissive": "PERMISSIVE",
+      "policyname": "criar_sellers",
+      "schemaname": "public",
+      "with_check": "( SELECT private.usuario_autenticado_ativo() AS usuario_autenticado_ativo)"
+    },
+    {
+      "cmd": "UPDATE",
+      "qual": "( SELECT private.usuario_autenticado_ativo() AS usuario_autenticado_ativo)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "sellers",
+      "permissive": "PERMISSIVE",
+      "policyname": "editar_sellers",
+      "schemaname": "public",
+      "with_check": "( SELECT private.usuario_autenticado_ativo() AS usuario_autenticado_ativo)"
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "( SELECT private.usuario_autenticado_ativo() AS usuario_autenticado_ativo)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "sellers",
+      "permissive": "PERMISSIVE",
+      "policyname": "ler_sellers",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "qual": "( SELECT private.dashboard_admin() AS dashboard_admin)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "sellers",
+      "permissive": "RESTRICTIVE",
+      "policyname": "sp28_apenas_admin",
+      "schemaname": "public",
+      "with_check": "( SELECT private.dashboard_admin() AS dashboard_admin)"
+    },
+    {
+      "cmd": "ALL",
+      "qual": "false",
+      "roles": [
+        "anon"
+      ],
+      "tablename": "sellers",
+      "permissive": "RESTRICTIVE",
+      "policyname": "sp28_sem_anon",
+      "schemaname": "public",
+      "with_check": "false"
+    },
+    {
+      "cmd": "DELETE",
+      "qual": "( SELECT private.dashboard_admin() AS dashboard_admin)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "sellers",
+      "permissive": "PERMISSIVE",
+      "policyname": "sp32_admin_delete",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "DELETE",
+      "qual": "( SELECT private.dashboard_admin() AS dashboard_admin)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "sellers",
+      "permissive": "RESTRICTIVE",
+      "policyname": "sp32_admin_delete_guard",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "( SELECT private.dashboard_admin() AS dashboard_admin)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "sp34_conferencias",
+      "permissive": "PERMISSIVE",
+      "policyname": "sp34_conferencias_admin",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "qual": "( SELECT private.dashboard_admin() AS dashboard_admin)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "sp34_feriados",
+      "permissive": "PERMISSIVE",
+      "policyname": "sp34_calendario_admin",
+      "schemaname": "public",
+      "with_check": "( SELECT private.dashboard_admin() AS dashboard_admin)"
+    },
+    {
+      "cmd": "INSERT",
+      "qual": null,
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "sp34_leituras",
+      "permissive": "PERMISSIVE",
+      "policyname": "sp34_leituras_inserir",
+      "schemaname": "public",
+      "with_check": "(( SELECT private.dashboard_admin() AS dashboard_admin) AND (usuario_id = ( SELECT auth.uid() AS uid)))"
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "(( SELECT private.dashboard_admin() AS dashboard_admin) AND (usuario_id = ( SELECT auth.uid() AS uid)))",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "sp34_leituras",
+      "permissive": "PERMISSIVE",
+      "policyname": "sp34_leituras_proprias",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "( SELECT private.dashboard_admin() AS dashboard_admin)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "sp35_alertas",
+      "permissive": "PERMISSIVE",
+      "policyname": "sp35_alertas_admin",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "( SELECT private.dashboard_admin() AS dashboard_admin)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "sp35_execucoes",
+      "permissive": "PERMISSIVE",
+      "policyname": "sp35_execucoes_admin",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "( SELECT private.dashboard_admin() AS dashboard_admin)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "sp35_modelos",
+      "permissive": "PERMISSIVE",
+      "policyname": "sp35_modelos_admin",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "INSERT",
+      "qual": null,
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "sp35_modelos",
+      "permissive": "PERMISSIVE",
+      "policyname": "sp35_modelos_criar",
+      "schemaname": "public",
+      "with_check": "( SELECT private.dashboard_admin() AS dashboard_admin)"
+    },
+    {
+      "cmd": "UPDATE",
+      "qual": "( SELECT private.dashboard_admin() AS dashboard_admin)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "sp35_modelos",
+      "permissive": "PERMISSIVE",
+      "policyname": "sp35_modelos_editar",
+      "schemaname": "public",
+      "with_check": "( SELECT private.dashboard_admin() AS dashboard_admin)"
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "( SELECT private.dashboard_admin() AS dashboard_admin)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "sp35_resumos",
+      "permissive": "PERMISSIVE",
+      "policyname": "sp35_resumos_admin",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "( SELECT private.dashboard_admin() AS dashboard_admin)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "sp36_retrato_casos",
+      "permissive": "PERMISSIVE",
+      "policyname": "sp36_retrato_casos_admin",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "( SELECT private.dashboard_admin() AS dashboard_admin)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "sp36_retrato_cobertura",
+      "permissive": "PERMISSIVE",
+      "policyname": "sp36_retrato_cobertura_admin",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "( SELECT private.dashboard_admin() AS dashboard_admin)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "sp36_retratos_diarios",
+      "permissive": "PERMISSIVE",
+      "policyname": "sp36_retratos_admin",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "( SELECT private.dashboard_admin() AS dashboard_admin)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "sp37_reunioes",
+      "permissive": "PERMISSIVE",
+      "policyname": "sp37_reunioes_admin",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "INSERT",
+      "qual": null,
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "tickets_zendesk",
+      "permissive": "PERMISSIVE",
+      "policyname": "criar_tickets_zendesk",
+      "schemaname": "public",
+      "with_check": "( SELECT private.usuario_autenticado_ativo() AS usuario_autenticado_ativo)"
+    },
+    {
+      "cmd": "UPDATE",
+      "qual": "( SELECT private.usuario_autenticado_ativo() AS usuario_autenticado_ativo)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "tickets_zendesk",
+      "permissive": "PERMISSIVE",
+      "policyname": "editar_tickets_zendesk",
+      "schemaname": "public",
+      "with_check": "( SELECT private.usuario_autenticado_ativo() AS usuario_autenticado_ativo)"
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "( SELECT private.usuario_autenticado_ativo() AS usuario_autenticado_ativo)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "tickets_zendesk",
+      "permissive": "PERMISSIVE",
+      "policyname": "ler_tickets_zendesk",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "qual": "( SELECT private.dashboard_admin() AS dashboard_admin)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "tickets_zendesk",
+      "permissive": "RESTRICTIVE",
+      "policyname": "sp28_apenas_admin",
+      "schemaname": "public",
+      "with_check": "( SELECT private.dashboard_admin() AS dashboard_admin)"
+    },
+    {
+      "cmd": "ALL",
+      "qual": "false",
+      "roles": [
+        "anon"
+      ],
+      "tablename": "tickets_zendesk",
+      "permissive": "RESTRICTIVE",
+      "policyname": "sp28_sem_anon",
+      "schemaname": "public",
+      "with_check": "false"
+    },
+    {
+      "cmd": "INSERT",
+      "qual": null,
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "tratativas",
+      "permissive": "PERMISSIVE",
+      "policyname": "criar_tratativas",
+      "schemaname": "public",
+      "with_check": "( SELECT private.usuario_autenticado_ativo() AS usuario_autenticado_ativo)"
+    },
+    {
+      "cmd": "UPDATE",
+      "qual": "( SELECT private.usuario_autenticado_ativo() AS usuario_autenticado_ativo)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "tratativas",
+      "permissive": "PERMISSIVE",
+      "policyname": "editar_tratativas",
+      "schemaname": "public",
+      "with_check": "( SELECT private.usuario_autenticado_ativo() AS usuario_autenticado_ativo)"
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "( SELECT private.usuario_autenticado_ativo() AS usuario_autenticado_ativo)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "tratativas",
+      "permissive": "PERMISSIVE",
+      "policyname": "ler_tratativas",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "qual": "( SELECT private.dashboard_admin() AS dashboard_admin)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "tratativas",
+      "permissive": "RESTRICTIVE",
+      "policyname": "sp28_apenas_admin",
+      "schemaname": "public",
+      "with_check": "( SELECT private.dashboard_admin() AS dashboard_admin)"
+    },
+    {
+      "cmd": "ALL",
+      "qual": "false",
+      "roles": [
+        "anon"
+      ],
+      "tablename": "tratativas",
+      "permissive": "RESTRICTIVE",
+      "policyname": "sp28_sem_anon",
+      "schemaname": "public",
+      "with_check": "false"
+    },
+    {
+      "cmd": "UPDATE",
+      "qual": "( SELECT private.dashboard_admin() AS dashboard_admin)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "usuarios",
+      "permissive": "RESTRICTIVE",
+      "policyname": "sp28_perfil_editar",
+      "schemaname": "public",
+      "with_check": "( SELECT private.dashboard_admin() AS dashboard_admin)"
+    },
+    {
+      "cmd": "DELETE",
+      "qual": "( SELECT private.dashboard_admin() AS dashboard_admin)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "usuarios",
+      "permissive": "RESTRICTIVE",
+      "policyname": "sp28_perfil_excluir",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "INSERT",
+      "qual": null,
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "usuarios",
+      "permissive": "RESTRICTIVE",
+      "policyname": "sp28_perfil_inserir",
+      "schemaname": "public",
+      "with_check": "( SELECT private.dashboard_admin() AS dashboard_admin)"
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "((id = ( SELECT auth.uid() AS uid)) OR ( SELECT private.dashboard_admin() AS dashboard_admin))",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "usuarios",
+      "permissive": "RESTRICTIVE",
+      "policyname": "sp28_perfil_leitura",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "ALL",
+      "qual": "false",
+      "roles": [
+        "anon"
+      ],
+      "tablename": "usuarios",
+      "permissive": "RESTRICTIVE",
+      "policyname": "sp28_sem_anon",
+      "schemaname": "public",
+      "with_check": "false"
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "((id = ( SELECT auth.uid() AS uid)) OR ( SELECT private.dashboard_admin() AS dashboard_admin))",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "usuarios",
+      "permissive": "PERMISSIVE",
+      "policyname": "usuarios_leitura",
+      "schemaname": "public",
+      "with_check": null
+    }
+  ],
+  "routines": [
+    {
+      "args": "",
+      "name": "dashboard_admin",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "private",
+      "definer": true,
+      "anon_execute": false,
+      "authenticated_execute": true
+    },
+    {
+      "args": "",
+      "name": "dashboard_status_leitura",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "private",
+      "definer": true,
+      "anon_execute": false,
+      "authenticated_execute": true
+    },
+    {
+      "args": "",
+      "name": "eh_admin",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "private",
+      "definer": true,
+      "anon_execute": false,
+      "authenticated_execute": true
+    },
+    {
+      "args": "",
+      "name": "forms_auto_gatilho",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "private",
+      "definer": false,
+      "anon_execute": false,
+      "authenticated_execute": false
+    },
+    {
+      "args": "p_entrada_id uuid",
+      "name": "forms_auto_vincular",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "private",
+      "definer": false,
+      "anon_execute": false,
+      "authenticated_execute": false
+    },
+    {
+      "args": "p_respostas jsonb, p_prefixos text[]",
+      "name": "forms_campo",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "private",
+      "definer": false,
+      "anon_execute": false,
+      "authenticated_execute": false
+    },
+    {
+      "args": "",
+      "name": "set_atualizado_em",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "private",
+      "definer": false,
+      "anon_execute": true,
+      "authenticated_execute": true
+    },
+    {
+      "args": "",
+      "name": "sp32_registrar_atividade",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "private",
+      "definer": true,
+      "anon_execute": false,
+      "authenticated_execute": false
+    },
+    {
+      "args": "",
+      "name": "sp33_cadastro_evento",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "private",
+      "definer": true,
+      "anon_execute": false,
+      "authenticated_execute": false
+    },
+    {
+      "args": "p_entrada_id uuid",
+      "name": "sp33_reprocessar",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "private",
+      "definer": true,
+      "anon_execute": false,
+      "authenticated_execute": true
+    },
+    {
+      "args": "",
+      "name": "sp34_autoria",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "private",
+      "definer": false,
+      "anon_execute": false,
+      "authenticated_execute": false
+    },
+    {
+      "args": "",
+      "name": "sp34_ciclo",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "private",
+      "definer": false,
+      "anon_execute": false,
+      "authenticated_execute": false
+    },
+    {
+      "args": "p_id uuid",
+      "name": "sp34_confirmar",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "private",
+      "definer": true,
+      "anon_execute": false,
+      "authenticated_execute": true
+    },
+    {
+      "args": "d date",
+      "name": "sp34_dia_util",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "private",
+      "definer": false,
+      "anon_execute": false,
+      "authenticated_execute": true
+    },
+    {
+      "args": "y integer",
+      "name": "sp34_pascoa",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "private",
+      "definer": false,
+      "anon_execute": false,
+      "authenticated_execute": true
+    },
+    {
+      "args": "",
+      "name": "sp35_capturar_notificacoes",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "private",
+      "definer": true,
+      "anon_execute": false,
+      "authenticated_execute": true
+    },
+    {
+      "args": "",
+      "name": "sp35_estado",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "private",
+      "definer": false,
+      "anon_execute": false,
+      "authenticated_execute": true
+    },
+    {
+      "args": "",
+      "name": "sp35_executar",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "private",
+      "definer": false,
+      "anon_execute": false,
+      "authenticated_execute": false
+    },
+    {
+      "args": "",
+      "name": "sp35_modelo_audit",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "private",
+      "definer": true,
+      "anon_execute": false,
+      "authenticated_execute": false
+    },
+    {
+      "args": "d integer",
+      "name": "sp36_faixa",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "private",
+      "definer": false,
+      "anon_execute": false,
+      "authenticated_execute": true
+    },
+    {
+      "args": "c private.sp36_classificados, p_categoria text, p_subcategoria text",
+      "name": "sp36_grupo",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "private",
+      "definer": false,
+      "anon_execute": false,
+      "authenticated_execute": true
+    },
+    {
+      "args": "p_situacao text, p_categoria text, p_subcategoria text",
+      "name": "sp36_recorte",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "private",
+      "definer": false,
+      "anon_execute": false,
+      "authenticated_execute": true
+    },
+    {
+      "args": "",
+      "name": "sp36_retrato",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "private",
+      "definer": false,
+      "anon_execute": false,
+      "authenticated_execute": false
+    },
+    {
+      "args": "p_dia date, p_titulo text, p_ids uuid[]",
+      "name": "sp37_criar",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "private",
+      "definer": true,
+      "anon_execute": false,
+      "authenticated_execute": true
+    },
+    {
+      "args": "p_pauta jsonb, p_notas jsonb",
+      "name": "sp37_itens_em_pauta",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "private",
+      "definer": false,
+      "anon_execute": false,
+      "authenticated_execute": true
+    },
+    {
+      "args": "",
+      "name": "sp37_pauta",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "private",
+      "definer": false,
+      "anon_execute": false,
+      "authenticated_execute": true
+    },
+    {
+      "args": "p_id uuid, p_revisao integer, p_notas jsonb, p_estado text",
+      "name": "sp37_salvar",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "private",
+      "definer": true,
+      "anon_execute": false,
+      "authenticated_execute": true
+    },
+    {
+      "args": "p_id uuid, p_revisao integer, p_notas jsonb, p_concluidos uuid[]",
+      "name": "sp37_salvar_acompanhamento",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "private",
+      "definer": true,
+      "anon_execute": false,
+      "authenticated_execute": true
+    },
+    {
+      "args": "",
+      "name": "usuario_ativo",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "private",
+      "definer": true,
+      "anon_execute": false,
+      "authenticated_execute": true
+    },
+    {
+      "args": "",
+      "name": "usuario_autenticado_ativo",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "private",
+      "definer": true,
+      "anon_execute": false,
+      "authenticated_execute": true
+    },
+    {
+      "args": "",
+      "name": "validar_pessoa_loja",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "private",
+      "definer": false,
+      "anon_execute": true,
+      "authenticated_execute": true
+    },
+    {
+      "args": "",
+      "name": "validar_ticket_anterior",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "private",
+      "definer": false,
+      "anon_execute": true,
+      "authenticated_execute": true
+    },
+    {
+      "args": "",
+      "name": "dashboard_status_leitura",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "definer": false,
+      "anon_execute": false,
+      "authenticated_execute": true
+    },
+    {
+      "args": "p_entrada_id uuid, p_nome text, p_email text, p_telefone text, p_seller_existente_id uuid",
+      "name": "forms_confirmar_seller",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "definer": false,
+      "anon_execute": false,
+      "authenticated_execute": true
+    },
+    {
+      "args": "p_entrada_id uuid, p_caso_existente_id uuid, p_titulo text, p_resumo text, p_descricao_original text, p_status text, p_categoria_id uuid, p_observacoes_internas text, p_importante_reuniao boolean, p_tickets text",
+      "name": "forms_criar_caso_processar",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "definer": false,
+      "anon_execute": false,
+      "authenticated_execute": true
+    },
+    {
+      "args": "p_entrada_id uuid, p_caso_existente_id uuid, p_titulo text, p_resumo text, p_descricao_original text, p_status text, p_categoria_id uuid, p_observacoes_internas text, p_importante_reuniao boolean, p_tickets text, p_chamados_seller_central text, p_links_drive text[]",
+      "name": "forms_criar_caso_processar_v3",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "definer": false,
+      "anon_execute": false,
+      "authenticated_execute": true
+    },
+    {
+      "args": "p_entrada_id uuid, p_links_drive text[]",
+      "name": "forms_importar_links_drive",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "definer": false,
+      "anon_execute": false,
+      "authenticated_execute": true
+    },
+    {
+      "args": "p_entrada_id uuid, p_mcid text, p_cnpj text, p_nome_loja text, p_email_conta text, p_situacao_conta text, p_loja_existente_id uuid",
+      "name": "forms_vincular_loja",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "definer": false,
+      "anon_execute": false,
+      "authenticated_execute": true
+    },
+    {
+      "args": "p_entrada_id uuid",
+      "name": "sp33_reprocessar",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "definer": false,
+      "anon_execute": false,
+      "authenticated_execute": true
+    },
+    {
+      "args": "",
+      "name": "sp33_saude",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "definer": false,
+      "anon_execute": false,
+      "authenticated_execute": true
+    },
+    {
+      "args": "p_id uuid",
+      "name": "sp34_caso",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "definer": false,
+      "anon_execute": false,
+      "authenticated_execute": true
+    },
+    {
+      "args": "p_id uuid",
+      "name": "sp34_confirmar",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "definer": false,
+      "anon_execute": false,
+      "authenticated_execute": true
+    },
+    {
+      "args": "p_filtro text, p_pagina integer, p_busca text, p_inicio date, p_fim date, p_alerta_pagina integer",
+      "name": "sp34_painel",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "definer": false,
+      "anon_execute": false,
+      "authenticated_execute": true
+    },
+    {
+      "args": "p_id uuid",
+      "name": "sp35_contexto",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "definer": false,
+      "anon_execute": false,
+      "authenticated_execute": true
+    },
+    {
+      "args": "p_tipo text, p_pagina integer",
+      "name": "sp35_diagnostico",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "definer": false,
+      "anon_execute": false,
+      "authenticated_execute": true
+    },
+    {
+      "args": "p_pagina integer",
+      "name": "sp35_historico_alertas",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "definer": false,
+      "anon_execute": false,
+      "authenticated_execute": true
+    },
+    {
+      "args": "p_novas integer, p_lidas integer, p_somente_contagem boolean",
+      "name": "sp35_notificacoes",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "definer": false,
+      "anon_execute": false,
+      "authenticated_execute": true
+    },
+    {
+      "args": "",
+      "name": "sp35_painel",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "definer": false,
+      "anon_execute": false,
+      "authenticated_execute": true
+    },
+    {
+      "args": "p_inicio date, p_fim date, p_tipo text, p_valor text, p_pagina integer",
+      "name": "sp36_detalhes",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "definer": false,
+      "anon_execute": false,
+      "authenticated_execute": true
+    },
+    {
+      "args": "p_inicio date, p_fim date, p_tipo text, p_valor text, p_pagina integer, p_situacao text, p_categoria text, p_subcategoria text",
+      "name": "sp36_detalhes_v2",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "definer": false,
+      "anon_execute": false,
+      "authenticated_execute": true
+    },
+    {
+      "args": "p_inicio date, p_fim date",
+      "name": "sp36_relatorio",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "definer": false,
+      "anon_execute": false,
+      "authenticated_execute": true
+    },
+    {
+      "args": "p_inicio date, p_fim date, p_situacao text, p_categoria text, p_subcategoria text",
+      "name": "sp36_relatorio_v2",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "definer": false,
+      "anon_execute": false,
+      "authenticated_execute": true
+    },
+    {
+      "args": "p_pagina integer",
+      "name": "sp37_acompanhamento",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "definer": false,
+      "anon_execute": false,
+      "authenticated_execute": true
+    },
+    {
+      "args": "p_dia date, p_titulo text, p_ids uuid[]",
+      "name": "sp37_criar",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "definer": false,
+      "anon_execute": false,
+      "authenticated_execute": true
+    },
+    {
+      "args": "p_id uuid",
+      "name": "sp37_detalhe",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "definer": false,
+      "anon_execute": false,
+      "authenticated_execute": true
+    },
+    {
+      "args": "p_pagina integer",
+      "name": "sp37_historico",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "definer": false,
+      "anon_execute": false,
+      "authenticated_execute": true
+    },
+    {
+      "args": "",
+      "name": "sp37_pauta",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "definer": false,
+      "anon_execute": false,
+      "authenticated_execute": true
+    },
+    {
+      "args": "p_id uuid",
+      "name": "sp37_registro_ativo",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "definer": false,
+      "anon_execute": false,
+      "authenticated_execute": true
+    },
+    {
+      "args": "p_id uuid, p_revisao integer, p_notas jsonb, p_estado text",
+      "name": "sp37_salvar",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "definer": false,
+      "anon_execute": false,
+      "authenticated_execute": true
+    },
+    {
+      "args": "p_id uuid, p_revisao integer, p_notas jsonb, p_concluidos uuid[]",
+      "name": "sp37_salvar_acompanhamento",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "public",
+      "definer": false,
+      "anon_execute": false,
+      "authenticated_execute": true
+    }
+  ],
+  "triggers": [
+    {
+      "table": "anexos_chamados",
+      "trigger": "sp32_audit_change",
+      "definition": "CREATE TRIGGER sp32_audit_change AFTER INSERT OR DELETE OR UPDATE ON public.anexos_chamados FOR EACH ROW EXECUTE FUNCTION private.sp32_registrar_atividade()"
+    },
+    {
+      "table": "categorias_amazon",
+      "trigger": "sp32_audit_change",
+      "definition": "CREATE TRIGGER sp32_audit_change AFTER INSERT OR DELETE OR UPDATE ON public.categorias_amazon FOR EACH ROW EXECUTE FUNCTION private.sp32_registrar_atividade()"
+    },
+    {
+      "table": "chamados",
+      "trigger": "chamados_atualizado",
+      "definition": "CREATE TRIGGER chamados_atualizado BEFORE UPDATE ON public.chamados FOR EACH ROW EXECUTE FUNCTION private.set_atualizado_em()"
+    },
+    {
+      "table": "chamados",
+      "trigger": "chamados_validar_pessoa_loja",
+      "definition": "CREATE TRIGGER chamados_validar_pessoa_loja BEFORE INSERT OR UPDATE OF seller_id, loja_id ON public.chamados FOR EACH ROW EXECUTE FUNCTION private.validar_pessoa_loja()"
+    },
+    {
+      "table": "chamados",
+      "trigger": "sp32_audit_change",
+      "definition": "CREATE TRIGGER sp32_audit_change AFTER INSERT OR DELETE OR UPDATE ON public.chamados FOR EACH ROW EXECUTE FUNCTION private.sp32_registrar_atividade()"
+    },
+    {
+      "table": "chamados",
+      "trigger": "sp34_ciclo",
+      "definition": "CREATE TRIGGER sp34_ciclo BEFORE INSERT OR UPDATE ON public.chamados FOR EACH ROW EXECUTE FUNCTION private.sp34_ciclo()"
+    },
+    {
+      "table": "entradas_forms",
+      "trigger": "entradas_forms_auto_cadastro_insert",
+      "definition": "CREATE TRIGGER entradas_forms_auto_cadastro_insert AFTER INSERT ON public.entradas_forms FOR EACH ROW EXECUTE FUNCTION private.forms_auto_gatilho()"
+    },
+    {
+      "table": "entradas_forms",
+      "trigger": "sp32_audit_change",
+      "definition": "CREATE TRIGGER sp32_audit_change AFTER INSERT OR DELETE OR UPDATE ON public.entradas_forms FOR EACH ROW EXECUTE FUNCTION private.sp32_registrar_atividade()"
+    },
+    {
+      "table": "entradas_forms",
+      "trigger": "sp33_cadastro_evento",
+      "definition": "CREATE TRIGGER sp33_cadastro_evento AFTER INSERT OR UPDATE OF cadastro_status, cadastro_motivo ON public.entradas_forms FOR EACH ROW EXECUTE FUNCTION private.sp33_cadastro_evento()"
+    },
+    {
+      "table": "lojas_amazon",
+      "trigger": "lojas_atualizado",
+      "definition": "CREATE TRIGGER lojas_atualizado BEFORE UPDATE ON public.lojas_amazon FOR EACH ROW EXECUTE FUNCTION private.set_atualizado_em()"
+    },
+    {
+      "table": "lojas_amazon",
+      "trigger": "sp32_audit_change",
+      "definition": "CREATE TRIGGER sp32_audit_change AFTER INSERT OR DELETE OR UPDATE ON public.lojas_amazon FOR EACH ROW EXECUTE FUNCTION private.sp32_registrar_atividade()"
+    },
+    {
+      "table": "sellers",
+      "trigger": "sp32_audit_change",
+      "definition": "CREATE TRIGGER sp32_audit_change AFTER INSERT OR DELETE OR UPDATE ON public.sellers FOR EACH ROW EXECUTE FUNCTION private.sp32_registrar_atividade()"
+    },
+    {
+      "table": "sp35_modelos",
+      "trigger": "sp35_modelo_audit",
+      "definition": "CREATE TRIGGER sp35_modelo_audit BEFORE INSERT OR UPDATE ON public.sp35_modelos FOR EACH ROW EXECUTE FUNCTION private.sp35_modelo_audit()"
+    },
+    {
+      "table": "tickets_zendesk",
+      "trigger": "sp32_audit_change",
+      "definition": "CREATE TRIGGER sp32_audit_change AFTER INSERT OR DELETE OR UPDATE ON public.tickets_zendesk FOR EACH ROW EXECUTE FUNCTION private.sp32_registrar_atividade()"
+    },
+    {
+      "table": "tickets_zendesk",
+      "trigger": "tickets_validar_anterior",
+      "definition": "CREATE TRIGGER tickets_validar_anterior BEFORE INSERT OR UPDATE OF ticket_anterior_id, chamado_id ON public.tickets_zendesk FOR EACH ROW EXECUTE FUNCTION private.validar_ticket_anterior()"
+    },
+    {
+      "table": "tratativas",
+      "trigger": "sp32_audit_change",
+      "definition": "CREATE TRIGGER sp32_audit_change AFTER INSERT OR DELETE OR UPDATE ON public.tratativas FOR EACH ROW EXECUTE FUNCTION private.sp32_registrar_atividade()"
+    },
+    {
+      "table": "tratativas",
+      "trigger": "sp34_autoria",
+      "definition": "CREATE TRIGGER sp34_autoria BEFORE INSERT ON public.tratativas FOR EACH ROW EXECUTE FUNCTION private.sp34_autoria()"
+    },
+    {
+      "table": "usuarios",
+      "trigger": "sp32_audit_change",
+      "definition": "CREATE TRIGGER sp32_audit_change AFTER INSERT OR DELETE OR UPDATE ON public.usuarios FOR EACH ROW EXECUTE FUNCTION private.sp32_registrar_atividade()"
+    }
+  ],
+  "extensions": [
+    "pg_cron",
+    "pg_stat_statements",
+    "pgcrypto",
+    "plpgsql",
+    "supabase_vault",
+    "uuid-ossp"
+  ]
+}

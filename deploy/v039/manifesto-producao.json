@@ -1,0 +1,984 @@
+{
+  "views": [],
+  "tables": [
+    {
+      "rls": true,
+      "table": "anexos",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": "gen_random_uuid()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "chamado_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "nome_arquivo",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "caminho_arquivo",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "tipo_arquivo",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "criado_em",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX anexos_pkey ON public.anexos USING btree (id)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "anexos_chamado_id_fkey",
+          "definition": "FOREIGN KEY (chamado_id) REFERENCES chamados(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "anexos_pkey",
+          "definition": "PRIMARY KEY (id)"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "table": "atividades",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": "gen_random_uuid()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "chamado_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "usuario_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "acao",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "detalhes",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "criado_em",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX atividades_pkey ON public.atividades USING btree (id)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "atividades_chamado_id_fkey",
+          "definition": "FOREIGN KEY (chamado_id) REFERENCES chamados(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "atividades_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "atividades_usuario_id_fkey",
+          "definition": "FOREIGN KEY (usuario_id) REFERENCES usuarios(id)"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "table": "chamados",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": "gen_random_uuid()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "seller_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "titulo",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "descricao_original",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "descricao_formatada",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "categoria",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "default": "'Aguardando Amazon'::text",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "responsavel_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "importante_reuniao",
+          "type": "boolean",
+          "default": "false",
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "observacoes_internas",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "criado_em",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "atualizado_em",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "finalizado_em",
+          "type": "timestamp with time zone",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX chamados_pkey ON public.chamados USING btree (id)",
+        "CREATE INDEX idx_chamados_atualizado_em ON public.chamados USING btree (atualizado_em DESC)",
+        "CREATE INDEX idx_chamados_criacao ON public.chamados USING btree (criado_em)",
+        "CREATE INDEX idx_chamados_seller ON public.chamados USING btree (seller_id)",
+        "CREATE INDEX idx_chamados_status ON public.chamados USING btree (status)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "chamados_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "chamados_responsavel_id_fkey",
+          "definition": "FOREIGN KEY (responsavel_id) REFERENCES usuarios(id)"
+        },
+        {
+          "name": "chamados_seller_id_fkey",
+          "definition": "FOREIGN KEY (seller_id) REFERENCES sellers(id)"
+        },
+        {
+          "name": "chamados_status_check",
+          "definition": "CHECK ((status = ANY (ARRAY['Aguardando Amazon'::text, 'Pendente Seller'::text, 'Resolvido'::text, 'Concluido'::text])))"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "table": "mensagens",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": "gen_random_uuid()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "chamado_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "ticket_zendesk_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "origem",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "conteudo",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "data_mensagem",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "criado_em",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        "CREATE INDEX idx_mensagens_chamado ON public.mensagens USING btree (chamado_id)",
+        "CREATE UNIQUE INDEX mensagens_pkey ON public.mensagens USING btree (id)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "mensagens_chamado_id_fkey",
+          "definition": "FOREIGN KEY (chamado_id) REFERENCES chamados(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "mensagens_origem_check",
+          "definition": "CHECK ((origem = ANY (ARRAY['Amazon'::text, 'Seller'::text, 'Seller Pro'::text])))"
+        },
+        {
+          "name": "mensagens_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "mensagens_ticket_zendesk_id_fkey",
+          "definition": "FOREIGN KEY (ticket_zendesk_id) REFERENCES tickets_zendesk(id)"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "table": "sellers",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": "gen_random_uuid()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "nome",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "nome_loja",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "email",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "telefone",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "mcid",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "cnpj",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "criado_em",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        "CREATE INDEX idx_sellers_nome ON public.sellers USING btree (nome)",
+        "CREATE UNIQUE INDEX sellers_pkey ON public.sellers USING btree (id)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "sellers_pkey",
+          "definition": "PRIMARY KEY (id)"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "table": "tickets_zendesk",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": "gen_random_uuid()",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "chamado_id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "ticket_id",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "url_ticket",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "status_zendesk",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "ultima_resposta_amazon",
+          "type": "timestamp with time zone",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "ultima_cobranca",
+          "type": "timestamp with time zone",
+          "default": null,
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "atualizado_em",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        "CREATE INDEX idx_tickets_chamado ON public.tickets_zendesk USING btree (chamado_id)",
+        "CREATE UNIQUE INDEX tickets_zendesk_pkey ON public.tickets_zendesk USING btree (id)",
+        "CREATE UNIQUE INDEX tickets_zendesk_ticket_id_key ON public.tickets_zendesk USING btree (ticket_id)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "tickets_zendesk_chamado_id_fkey",
+          "definition": "FOREIGN KEY (chamado_id) REFERENCES chamados(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "tickets_zendesk_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "tickets_zendesk_ticket_id_key",
+          "definition": "UNIQUE (ticket_id)"
+        }
+      ]
+    },
+    {
+      "rls": true,
+      "table": "usuarios",
+      "schema": "public",
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "nome",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "email",
+          "type": "text",
+          "default": null,
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        },
+        {
+          "name": "cargo",
+          "type": "text",
+          "default": "'usuario'::text",
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "ativo",
+          "type": "boolean",
+          "default": "true",
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "criado_em",
+          "type": "timestamp with time zone",
+          "default": "now()",
+          "identity": "",
+          "not_null": false,
+          "generated": ""
+        },
+        {
+          "name": "precisa_trocar_senha",
+          "type": "boolean",
+          "default": "false",
+          "identity": "",
+          "not_null": true,
+          "generated": ""
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX usuarios_pkey ON public.usuarios USING btree (id)"
+      ],
+      "force_rls": false,
+      "constraints": [
+        {
+          "name": "usuarios_cargo_valido",
+          "definition": "CHECK ((cargo = ANY (ARRAY['admin'::text, 'usuario'::text])))"
+        },
+        {
+          "name": "usuarios_id_fkey",
+          "definition": "FOREIGN KEY (id) REFERENCES auth.users(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "usuarios_pkey",
+          "definition": "PRIMARY KEY (id)"
+        }
+      ]
+    }
+  ],
+  "policies": [
+    {
+      "cmd": "UPDATE",
+      "qual": "( SELECT private.usuario_ativo() AS usuario_ativo)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "anexos",
+      "permissive": "PERMISSIVE",
+      "policyname": "Atualizar anexos",
+      "schemaname": "public",
+      "with_check": "( SELECT private.usuario_ativo() AS usuario_ativo)"
+    },
+    {
+      "cmd": "DELETE",
+      "qual": "( SELECT private.eh_admin() AS eh_admin)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "anexos",
+      "permissive": "PERMISSIVE",
+      "policyname": "Excluir anexos",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "INSERT",
+      "qual": null,
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "anexos",
+      "permissive": "PERMISSIVE",
+      "policyname": "Inserir anexos",
+      "schemaname": "public",
+      "with_check": "( SELECT private.usuario_ativo() AS usuario_ativo)"
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "( SELECT private.usuario_ativo() AS usuario_ativo)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "anexos",
+      "permissive": "PERMISSIVE",
+      "policyname": "Ler anexos",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "UPDATE",
+      "qual": "( SELECT private.usuario_ativo() AS usuario_ativo)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "atividades",
+      "permissive": "PERMISSIVE",
+      "policyname": "Atualizar atividades",
+      "schemaname": "public",
+      "with_check": "( SELECT private.usuario_ativo() AS usuario_ativo)"
+    },
+    {
+      "cmd": "DELETE",
+      "qual": "( SELECT private.eh_admin() AS eh_admin)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "atividades",
+      "permissive": "PERMISSIVE",
+      "policyname": "Excluir atividades",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "INSERT",
+      "qual": null,
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "atividades",
+      "permissive": "PERMISSIVE",
+      "policyname": "Inserir atividades",
+      "schemaname": "public",
+      "with_check": "( SELECT private.usuario_ativo() AS usuario_ativo)"
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "( SELECT private.usuario_ativo() AS usuario_ativo)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "atividades",
+      "permissive": "PERMISSIVE",
+      "policyname": "Ler atividades",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "UPDATE",
+      "qual": "( SELECT private.usuario_ativo() AS usuario_ativo)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "chamados",
+      "permissive": "PERMISSIVE",
+      "policyname": "Atualizar chamados",
+      "schemaname": "public",
+      "with_check": "( SELECT private.usuario_ativo() AS usuario_ativo)"
+    },
+    {
+      "cmd": "DELETE",
+      "qual": "( SELECT private.eh_admin() AS eh_admin)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "chamados",
+      "permissive": "PERMISSIVE",
+      "policyname": "Excluir chamados",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "INSERT",
+      "qual": null,
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "chamados",
+      "permissive": "PERMISSIVE",
+      "policyname": "Inserir chamados",
+      "schemaname": "public",
+      "with_check": "( SELECT private.usuario_ativo() AS usuario_ativo)"
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "( SELECT private.usuario_ativo() AS usuario_ativo)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "chamados",
+      "permissive": "PERMISSIVE",
+      "policyname": "Ler chamados",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "UPDATE",
+      "qual": "( SELECT private.usuario_ativo() AS usuario_ativo)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "mensagens",
+      "permissive": "PERMISSIVE",
+      "policyname": "Atualizar mensagens",
+      "schemaname": "public",
+      "with_check": "( SELECT private.usuario_ativo() AS usuario_ativo)"
+    },
+    {
+      "cmd": "DELETE",
+      "qual": "( SELECT private.eh_admin() AS eh_admin)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "mensagens",
+      "permissive": "PERMISSIVE",
+      "policyname": "Excluir mensagens",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "INSERT",
+      "qual": null,
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "mensagens",
+      "permissive": "PERMISSIVE",
+      "policyname": "Inserir mensagens",
+      "schemaname": "public",
+      "with_check": "( SELECT private.usuario_ativo() AS usuario_ativo)"
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "( SELECT private.usuario_ativo() AS usuario_ativo)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "mensagens",
+      "permissive": "PERMISSIVE",
+      "policyname": "Ler mensagens",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "UPDATE",
+      "qual": "( SELECT private.usuario_ativo() AS usuario_ativo)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "sellers",
+      "permissive": "PERMISSIVE",
+      "policyname": "Atualizar sellers",
+      "schemaname": "public",
+      "with_check": "( SELECT private.usuario_ativo() AS usuario_ativo)"
+    },
+    {
+      "cmd": "DELETE",
+      "qual": "( SELECT private.eh_admin() AS eh_admin)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "sellers",
+      "permissive": "PERMISSIVE",
+      "policyname": "Excluir sellers",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "INSERT",
+      "qual": null,
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "sellers",
+      "permissive": "PERMISSIVE",
+      "policyname": "Inserir sellers",
+      "schemaname": "public",
+      "with_check": "( SELECT private.usuario_ativo() AS usuario_ativo)"
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "( SELECT private.usuario_ativo() AS usuario_ativo)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "sellers",
+      "permissive": "PERMISSIVE",
+      "policyname": "Ler sellers",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "UPDATE",
+      "qual": "( SELECT private.usuario_ativo() AS usuario_ativo)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "tickets_zendesk",
+      "permissive": "PERMISSIVE",
+      "policyname": "Atualizar tickets_zendesk",
+      "schemaname": "public",
+      "with_check": "( SELECT private.usuario_ativo() AS usuario_ativo)"
+    },
+    {
+      "cmd": "DELETE",
+      "qual": "( SELECT private.eh_admin() AS eh_admin)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "tickets_zendesk",
+      "permissive": "PERMISSIVE",
+      "policyname": "Excluir tickets_zendesk",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "INSERT",
+      "qual": null,
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "tickets_zendesk",
+      "permissive": "PERMISSIVE",
+      "policyname": "Inserir tickets_zendesk",
+      "schemaname": "public",
+      "with_check": "( SELECT private.usuario_ativo() AS usuario_ativo)"
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "( SELECT private.usuario_ativo() AS usuario_ativo)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "tickets_zendesk",
+      "permissive": "PERMISSIVE",
+      "policyname": "Ler tickets",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "((id = ( SELECT auth.uid() AS uid)) OR ( SELECT private.eh_admin() AS eh_admin))",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "usuarios",
+      "permissive": "PERMISSIVE",
+      "policyname": "Consultar usuario autorizado",
+      "schemaname": "public",
+      "with_check": null
+    }
+  ],
+  "routines": [
+    {
+      "args": "",
+      "name": "eh_admin",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "private",
+      "definer": true,
+      "anon_execute": false,
+      "authenticated_execute": true
+    },
+    {
+      "args": "",
+      "name": "usuario_ativo",
+      "config": [
+        "search_path=\"\""
+      ],
+      "schema": "private",
+      "definer": true,
+      "anon_execute": false,
+      "authenticated_execute": true
+    },
+    {
+      "args": "",
+      "name": "rls_auto_enable",
+      "config": [
+        "search_path=pg_catalog"
+      ],
+      "schema": "public",
+      "definer": true,
+      "anon_execute": true,
+      "authenticated_execute": true
+    },
+    {
+      "args": "",
+      "name": "set_chamado_atualizado_em",
+      "config": null,
+      "schema": "public",
+      "definer": false,
+      "anon_execute": true,
+      "authenticated_execute": true
+    }
+  ],
+  "triggers": [
+    {
+      "table": "chamados",
+      "trigger": "trg_chamados_atualizado_em",
+      "definition": "CREATE TRIGGER trg_chamados_atualizado_em BEFORE UPDATE ON public.chamados FOR EACH ROW EXECUTE FUNCTION set_chamado_atualizado_em()"
+    }
+  ],
+  "extensions": [
+    "pg_stat_statements",
+    "pgcrypto",
+    "plpgsql",
+    "supabase_vault",
+    "uuid-ossp"
+  ]
+}
