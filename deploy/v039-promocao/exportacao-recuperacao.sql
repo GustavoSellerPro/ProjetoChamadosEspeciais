@@ -58,4 +58,4 @@ SELECT 'tratativas'::text AS tabela, count(*) AS quantidade, coalesce(jsonb_agg(
 UNION ALL
 SELECT 'usuarios'::text AS tabela, count(*) AS quantidade, coalesce(jsonb_agg(to_jsonb(r) ORDER BY to_jsonb(r)::text),'[]'::jsonb) AS registros FROM public.usuarios r
 ), verificado AS (SELECT tabela, quantidade, registros, encode(sha256(convert_to(registros::text,'UTF8')),'hex') AS sha256 FROM exportacao)
-SELECT tabela, quantidade, sha256, registros FROM verificado ORDER BY tabela;
+SELECT tabela, quantidade, sha256, registros::text AS registros FROM verificado ORDER BY tabela;
