@@ -1,36 +1,28 @@
-/**
- * Seller Pro — integração Google Forms / planilha de respostas -> Supabase de TESTES.
- * Colar na planilha vinculada ao Formulário: Extensões > Apps Script.
- * Configurar em Propriedades do script (NÃO colar segredos neste código):
- *   SELLERPRO_ENVIRONMENT = TESTES (padrão)
- *   WEBHOOK_URL = https://qpczaqrnxjncetotuhwl.supabase.co/functions/v1/receber-formulario
- *   FORMS_WEBHOOK_SECRET = mesmo valor salvo no Supabase Edge Functions > Secrets
- *   SHEETS_TO_SYNC = Respostas ao formulário 1  (opcional, confirme o nome da aba)
- * Produção só após autorização: SELLERPRO_ENVIRONMENT=PRODUCAO e SELLERPRO_PRODUCTION_ENABLED=SIM, URL e segredo exclusivos.
- * Esta alteração no repositório não modifica o Apps Script instalado.
- * No formulário NOVO: instalarGatilho(). No ANTIGO: importarHistorico() manualmente.
+/** CANDIDATO v0.40-SEC. Não substituir o script instalado antes da homologação.
+ * Propriedades privadas: SELLERPRO_ENVIRONMENT, SELLERPRO_DEPLOYMENT_ENABLED=SIM,
+ * FORMS_SOURCE_CLASS (SYNTHETIC/REAL), FORMS_HISTORICO_SHEET_ID, FORMS_NOVO_SHEET_ID,
+ * WEBHOOK_URL, FORMS_WEBHOOK_SECRET, SHEETS_TO_SYNC. Nunca publicar valores.
  */
-
-var SELLERPRO_FORM_ANTIGO_ID = '1bQZRKsvnFfEjp4BRB4ZGX3nf1U8dTQvoZc9itxGb_Bo';
-var SELLERPRO_FORM_NOVO_ID = '1ae0KuZWEpgdOmf3ycsRf6ADq5zB_RXcdVtRbP_WAMEQ';
-
-function formProps_() {
-  var p = PropertiesService.getScriptProperties();
-  var url = p.getProperty('WEBHOOK_URL');
-  var secret = p.getProperty('FORMS_WEBHOOK_SECRET');
-  var environment = p.getProperty('SELLERPRO_ENVIRONMENT') || 'TESTES';
-  var expected = environment === 'TESTES'
-    ? 'https://qpczaqrnxjncetotuhwl.supabase.co/functions/v1/receber-formulario'
-    : environment === 'PRODUCAO' && p.getProperty('SELLERPRO_PRODUCTION_ENABLED') === 'SIM'
-      ? 'https://sshhyqywxwpijsosxdvz.supabase.co/functions/v1/receber-formulario' : null;
-  if (!expected || url !== expected) {
-    throw new Error('Ambiente ou WEBHOOK_URL incompatível. Envio bloqueado; confira as propriedades do script.');
-  }
-  if (!secret || secret.length < 32) throw new Error('Configure FORMS_WEBHOOK_SECRET (32+ caracteres).');
-  var names = (p.getProperty('SHEETS_TO_SYNC') || 'Respostas ao formulário 1')
-    .split(';').map(function(s) { return s.trim(); }).filter(Boolean);
-  return { url: url, secret: secret, names: names, props: p };
+function routingReady(c){
+ const urls={TESTES:'https://sshhyqywxwpijsosxdvz.supabase.co',PRODUCAO:'https://qpczaqrnxjncetotuhwl.supabase.co'};
+ return !!c&&Object.prototype.hasOwnProperty.call(urls,c.environment)&&c.url===urls[c.environment]&&c.enabled==='SIM'&&c.sourceClass===(c.environment==='TESTES'?'SYNTHETIC':'REAL')&&c.oldId!==c.newId&&[c.oldId,c.newId].every(x=>typeof x==='string'&&/^[A-Za-z0-9_-]{12,}$/.test(x));
 }
+function sourceHashesAllowed(mode,ids,digests){
+ if(!['TESTES','PRODUCAO'].includes(mode)||!Array.isArray(ids)||ids.length!==2||!Array.isArray(digests)||digests.length!==2)return false;
+ const known=new Set(["0aebb80796200132faf55feb7e652e5daaa062562e6dcda3545b365e591b8b38","89bff6df389ea5361b4c469be8a5e998af2db7a4435c334fdf151e82bc08aaeb","0bf5b1c133c9ec4aab9020d582c2fe86c77885a702a96622dc7bd20629a33ada"]);
+ return digests.every(x=>/^[a-f0-9]{64}$/.test(x)&&(mode==='PRODUCAO'||!known.has(x)));
+}
+function formProps_(){
+  var p=PropertiesService.getScriptProperties(),url=p.getProperty('WEBHOOK_URL'),secret=p.getProperty('FORMS_WEBHOOK_SECRET');
+  var c={environment:p.getProperty('SELLERPRO_ENVIRONMENT'),enabled:p.getProperty('SELLERPRO_DEPLOYMENT_ENABLED'),sourceClass:p.getProperty('FORMS_SOURCE_CLASS'),url:(url||'').replace(/\/functions\/v1\/receber-formulario$/,''),oldId:p.getProperty('FORMS_HISTORICO_SHEET_ID'),newId:p.getProperty('FORMS_NOVO_SHEET_ID')};
+  if(!routingReady(c)||url!==c.url+'/functions/v1/receber-formulario'||!secret||secret.length<32)throw new Error('Configuração de integração incompatível; envio bloqueado.');
+  var ids=[c.oldId,c.newId];
+  var digests=ids.map(function(id){return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,id,Utilities.Charset.UTF_8).map(function(b){return ('0'+(b&255).toString(16)).slice(-2);}).join('');});
+  if(!sourceHashesAllowed(c.environment,ids,digests))throw new Error('Origem incompatível com o ambiente; envio bloqueado.');
+  var names=(p.getProperty('SHEETS_TO_SYNC')||'Respostas ao formulário 1').split(';').map(function(s){return s.trim();}).filter(Boolean);
+  return {url:url,secret:secret,names:names,props:p,oldId:c.oldId,newId:c.newId};
+}
+function sourceId_(kind){var c=formProps_();return kind==='historico'?c.oldId:c.newId;}
 
 function rowsToAnswers_(names, values) {
   var data = {};
@@ -82,7 +74,7 @@ function onFormSubmit(e) {
     var values = e.namedValues[key] || [];
     answers[key] = Array.isArray(values) ? values.join('; ') : String(values);
   });
-  if (sheet.getParent().getId() !== SELLERPRO_FORM_NOVO_ID) {
+  if (sheet.getParent().getId() !== sourceId_('novo')) {
     throw new Error('Envios automáticos só são permitidos na planilha NOVA.');
   }
   var timestamp = sheet.getRange(e.range.getRow(), 1).getValue();
@@ -96,7 +88,7 @@ function onFormSubmit(e) {
 function instalarGatilho() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   if (!ss) throw new Error('Abra o Apps Script dentro da planilha de respostas.');
-  if (ss.getId() !== SELLERPRO_FORM_NOVO_ID) {
+  if (ss.getId() !== sourceId_('novo')) {
     throw new Error('Instale o acionador somente na planilha NOVA. O histórico é importado manualmente.');
   }
   var existing = ScriptApp.getProjectTriggers().some(function(t) {
@@ -115,12 +107,12 @@ function instalarGatilho() {
  * NÃO é executada automaticamente para evitar importar dados históricos sem revisão.
  */
 function importarHistorico() {
-  return importarRespostas_(SELLERPRO_FORM_ANTIGO_ID, 'HISTORICO');
+  return importarRespostas_(sourceId_('historico'), 'HISTORICO');
 }
 
 /** Importação opcional das respostas já enviadas ao formulário novo (inclusive o teste). */
 function importarTesteNovo() {
-  return importarRespostas_(SELLERPRO_FORM_NOVO_ID, 'NOVO');
+  return importarRespostas_(sourceId_('novo'), 'NOVO');
 }
 
 /** Execução manual, 100 linhas por vez. Não instala gatilhos. */

@@ -20,16 +20,19 @@ const admin = createClient(url, secretKey, {
   }
 });
 
-const allowedOrigins = [
-  "https://gustavosellerpro.github.io"
-];
+const environment = Deno.env.get('SELLERPRO_ENVIRONMENT');
+const expectedProject = environment==='TESTES' ? 'https://sshhyqywxwpijsosxdvz.supabase.co' : environment==='PRODUCAO' ? 'https://qpczaqrnxjncetotuhwl.supabase.co' : '';
+const siteOrigin = Deno.env.get('SELLERPRO_SITE_ORIGIN') || '';
+const peerOrigin = Deno.env.get('SELLERPRO_PEER_ORIGIN') || '';
+const originPattern = /^https:\/\/[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$/i;
+if(!expectedProject || url!==expectedProject || Deno.env.get('SELLERPRO_DEPLOYMENT_ENABLED')!=='SIM' || !originPattern.test(siteOrigin) || !originPattern.test(peerOrigin) || siteOrigin===peerOrigin || [siteOrigin,peerOrigin].some(x=>x==='https://gustavosellerpro.github.io'||x.endsWith('.supabase.co')))throw Error('Configuração de ambiente incompatível');
+const allowedOrigins = new Set([siteOrigin]);
 
 function cors(origin: string | null) {
-  const local = origin &&
-    /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin);
+  const local = environment==='TESTES' && Deno.env.get('SELLERPRO_ALLOW_LOCALHOST')==='SIM' && origin && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin);
 
   const permitido = origin &&
-    (allowedOrigins.includes(origin) || local);
+    (allowedOrigins.has(origin) || local);
 
   return {
     "Access-Control-Allow-Origin": permitido ? origin : "",
@@ -37,6 +40,7 @@ function cors(origin: string | null) {
       "authorization, apikey, content-type, x-client-info",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Vary": "Origin",
+    "Cache-Control": "no-store",
     "Content-Type": "application/json"
   };
 }

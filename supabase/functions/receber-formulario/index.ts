@@ -13,8 +13,8 @@ type FormEntry = {
   respostas?: unknown;
 };
 
-const HISTORICO_SHEET_ID = '1bQZRKsvnFfEjp4BRB4ZGX3nf1U8dTQvoZc9itxGb_Bo';
-const NOVO_SHEET_ID = '1ae0KuZWEpgdOmf3ycsRf6ADq5zB_RXcdVtRbP_WAMEQ';
+const HISTORICO_SHEET_ID = Deno.env.get('FORMS_HISTORICO_SHEET_ID') || '';
+const NOVO_SHEET_ID = Deno.env.get('FORMS_NOVO_SHEET_ID') || '';
 
 const json = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), {
@@ -62,7 +62,7 @@ async function prepare(data: FormEntry, allowed: Set<string>) {
   if (!match) throw Error('Chave de origem inválida');
   if (![HISTORICO_SHEET_ID, NOVO_SHEET_ID].includes(match[1]))
     throw Error('Planilha não cadastrada na Central Seller Pro');
-  if (allowed.size && !allowed.has(match[1])) throw Error('Planilha não autorizada');
+  if (!allowed.has(match[1])) throw Error('Planilha não autorizada');
   const origemTipo = match[1] === HISTORICO_SHEET_ID ? 'historico' : 'novo';
   const raw = data?.respostas;
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw Error('Respostas inválidas');
@@ -112,6 +112,19 @@ Deno.serve(withMonitor('receber-formulario',async (req,markVerified) => {
   try { serviceKey = JSON.parse(keys)?.default || ''; } catch { /* fall through */ }
   serviceKey ||= Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
   if (!url || !serviceKey) return json({ error: 'Servidor não configurado' }, 503);
+  const env = Deno.env.get('SELLERPRO_ENVIRONMENT') || '';
+  const expected = env === 'TESTES' ? 'https://sshhyqywxwpijsosxdvz.supabase.co' : env === 'PRODUCAO' ? 'https://qpczaqrnxjncetotuhwl.supabase.co' : '';
+  const ids = [HISTORICO_SHEET_ID,NOVO_SHEET_ID];
+  const allow = new Set((Deno.env.get('FORMS_ALLOWED_SPREADSHEETS')||'').split(',').map(s=>s.trim()).filter(Boolean));
+  if (!expected || url !== expected || Deno.env.get('SELLERPRO_DEPLOYMENT_ENABLED') !== 'SIM' ||
+      Deno.env.get('FORMS_SOURCE_CLASS') !== (env==='TESTES'?'SYNTHETIC':'REAL') ||
+      ids[0]===ids[1] || ids.some(x=>!(/^[A-Za-z0-9_-]{12,}$/).test(x)||!allow.has(x)) || allow.size!==2)
+    return json({error:'Configuração de origem incompatível'},503);
+  if(env==='TESTES'){
+    const denied=new Set(["0aebb80796200132faf55feb7e652e5daaa062562e6dcda3545b365e591b8b38","89bff6df389ea5361b4c469be8a5e998af2db7a4435c334fdf151e82bc08aaeb","0bf5b1c133c9ec4aab9020d582c2fe86c77885a702a96622dc7bd20629a33ada"]);
+    const digests=await Promise.all(ids.map(async id=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(id)))).map(b=>b.toString(16).padStart(2,'0')).join('')));
+    if(digests.some(x=>denied.has(x)))return json({error:'Origem incompatível com o ambiente'},503);
+  }
   const length = Number(req.headers.get('content-length') || 0);
   if (length > 256000) return json({ error: 'Requisição muito grande' }, 413);
   let body = '';
@@ -125,7 +138,7 @@ Deno.serve(withMonitor('receber-formulario',async (req,markVerified) => {
   const ping = input as { tipo?: unknown; origem_planilha?: unknown };
   if(ping.tipo==='heartbeat'){
     const allowed = new Set((Deno.env.get('FORMS_ALLOWED_SPREADSHEETS')||'').split(',').map(s=>s.trim()).filter(Boolean));
-    if(ping.origem_planilha!==NOVO_SHEET_ID||(allowed.size&&!allowed.has(NOVO_SHEET_ID)))return json({error:'Origem não autorizada'},403);
+    if(ping.origem_planilha!==NOVO_SHEET_ID||!allowed.has(NOVO_SHEET_ID))return json({error:'Origem não autorizada'},403);
     markVerified('apps_script');
     return json({ok:true,tipo:'heartbeat',versao:'0.33'});
   }

@@ -5,7 +5,7 @@
  */
 function instalarMonitoramentoSaude() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
-  if (!ss || ss.getId() !== SELLERPRO_FORM_NOVO_ID) {
+  if (!ss || ss.getId() !== sourceId_('novo')) {
     throw new Error('Abra o Apps Script vinculado à planilha NOVA de respostas.');
   }
   var cfg = formProps_();
@@ -28,7 +28,7 @@ function instalarMonitoramentoSaude() {
 function verificarSaudeSistema() {
   var cfg = formProps_();
   var id = cfg.props.getProperty('SP33_HEARTBEAT_SPREADSHEET_ID');
-  if (id !== SELLERPRO_FORM_NOVO_ID) {
+  if (id !== sourceId_('novo')) {
     throw new Error('Execute instalarMonitoramentoSaude na planilha NOVA primeiro.');
   }
   var ss = SpreadsheetApp.openById(id);
