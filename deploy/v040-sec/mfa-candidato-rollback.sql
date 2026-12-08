@@ -29,5 +29,24 @@ AS $$ SELECT private.usuario_autenticado_ativo() AND EXISTS(SELECT 1 FROM public
 CREATE OR REPLACE FUNCTION private.eh_admin()
 RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO ''
 AS $$ SELECT private.dashboard_admin(); $$;
+-- A consulta resumida tambem deve respeitar MFA, sem depender do frontend.
+CREATE OR REPLACE FUNCTION private.dashboard_status_leitura()
+RETURNS TABLE(id uuid, status text, criado_em timestamp with time zone, atualizado_em timestamp with time zone)
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path TO ''
+AS $$
+BEGIN
+  IF NOT private.usuario_autenticado_ativo() OR NOT EXISTS (
+    SELECT 1 FROM public.usuarios u WHERE u.id=(SELECT auth.uid()) AND u.cargo IN ('admin','usuario')
+  ) THEN
+    RAISE EXCEPTION 'Acesso não autorizado' USING ERRCODE='42501';
+  END IF;
+  RETURN QUERY SELECT c.id,c.status::text,c.criado_em::timestamptz,c.atualizado_em::timestamptz
+  FROM public.chamados c ORDER BY COALESCE(c.atualizado_em,c.criado_em) DESC,c.id;
+END;
+$$;
+REVOKE ALL ON FUNCTION private.dashboard_status_leitura() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION private.dashboard_status_leitura() TO authenticated;
+REVOKE ALL ON FUNCTION public.dashboard_status_leitura() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.dashboard_status_leitura() TO authenticated;
 -- Verificar todos os RPCs privados, RLS, sessões antigas, redefinição, enrolamento e remoção de fator antes do COMMIT real.
 ROLLBACK;
