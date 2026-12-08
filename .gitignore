@@ -34,3 +34,4 @@ node_modules/
 *.db
 /private-data/
 /exports-private/
+/dist-sec-*/

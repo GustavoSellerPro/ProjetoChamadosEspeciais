@@ -1,0 +1,46 @@
+'use strict';
+// Gera exclusivamente artefato estático; não publica, não acessa banco ou rede.
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+function preparePublicConfig(raw,validate){
+ const fields=['url','publishableKey','environment','siteOrigin','peerOrigin','sitePath','deploymentEnabled','productionEnabled','mfaEnabled','allowLocalhost'];
+ const c=typeof raw==='string'?JSON.parse(raw):raw;
+ if(!c||typeof c!=='object'||Array.isArray(c)||Object.keys(c).some(k=>!fields.includes(k))||fields.some(k=>!Object.prototype.hasOwnProperty.call(c,k)))throw Error('Configuração pública incompleta ou campo inesperado.');
+ if(c.sitePath!=='/'||c.allowLocalhost!==false||!validate(c,{origin:c.siteOrigin,pathname:'/'},c.environment))throw Error('Configuração de publicação incompatível.');
+ return Object.fromEntries(fields.map(k=>[k,c[k]]));
+}
+function rewriteHtml(s,mode){
+ const replace=(a,b)=>{if(s.split(a).length!==2)throw Error('Template inesperado.');s=s.replace(a,b)};
+ replace('<meta name="sellerpro-environment" content="TESTES">','<meta name="sellerpro-environment" content="'+mode+'">');
+ replace('<title>Seller Pro · Central de Chamados [TESTES]</title>','<title>Seller Pro · Central de Chamados ['+mode+']</title>');
+ replace('AMBIENTE DE TESTES · v0.38 · Homologação · Não utilizar para atendimento real',mode==='TESTES'?'AMBIENTE DE TESTES · v0.40-SEC · Somente dados fictícios':'AMBIENTE DE PRODUÇÃO · v0.40-SEC');
+ replace('Ambiente de desenvolvimento v0.38',mode==='TESTES'?'Homologação v0.40-SEC':'Central de Chamados v0.40-SEC');
+ return s;
+}
+function packagingTests(validate,html){
+ const p={url:'https://qpczaqrnxjncetotuhwl.supabase.co',publishableKey:'sb_'+'publishable_'+'synthetic',environment:'PRODUCAO',siteOrigin:'https://prod.example.com',peerOrigin:'https://dev.example.com',sitePath:'/',deploymentEnabled:true,productionEnabled:true,mfaEnabled:true,allowLocalhost:false};
+ let n=0;const check=x=>{if(!x)throw Error('test failure');n++};
+ const reject=c=>{let failed=false;try{preparePublicConfig(c,validate)}catch{failed=true}check(failed)};
+ check(preparePublicConfig(JSON.stringify(p),validate).environment==='PRODUCAO');reject({...p,credential:'synthetic'});reject({...p,deploymentEnabled:false});reject({...p,mfaEnabled:false});reject({...p,sitePath:'/foo/'});reject({...p,allowLocalhost:true});reject({...p,publishableKey:'invalid'});reject({...p,url:'https://sshhyqywxwpijsosxdvz.supabase.co'});reject({...p,peerOrigin:p.siteOrigin});
+ check(rewriteHtml(html,'PRODUCAO').includes('content="PRODUCAO"'));check(rewriteHtml(html,'TESTES').includes('Somente dados fictícios'));
+ return n;
+}
+const root=path.resolve(__dirname,'..'),w={};
+vm.runInNewContext(fs.readFileSync(path.join(root,'js/environment.js'),'utf8'),{window:w});
+const validate=w.SellerProEnvironment.validate;
+const template=fs.readFileSync(path.join(root,'index.html'),'utf8');
+if(process.argv.includes('--self-test')){console.log(packagingTests(validate,template)+' verificações de empacotamento aprovadas');process.exit(0);}
+let output;
+try{
+ const cfg=preparePublicConfig(process.env.SELLERPRO_PUBLIC_CONFIG,validate);
+ const dst=path.join(root,'dist');if(fs.existsSync(dst))throw Error('Diretório dist já existe; revise antes de gerar novamente.');
+ output=fs.mkdtempSync(path.join(root,'dist-sec-'));
+ function safeCopy(src,dest){if(!fs.lstatSync(src).isFile())throw Error('Arquivo inesperado');fs.copyFileSync(src,dest);}
+ fs.writeFileSync(path.join(output,'index.html'),rewriteHtml(template,cfg.environment));
+ for(const [dir,ext] of [['css',/\.css$/i],['js',/\.js$/i],['assets',/\.(png|jpe?g|svg|webp|ico)$/i]]){
+  const from=path.join(root,dir),to=path.join(output,dir);fs.mkdirSync(to);
+  for(const name of fs.readdirSync(from)){if(!ext.test(name))throw Error('Arquivo não permitido no frontend');if(dir==='js'&&name==='config.js')continue;safeCopy(path.join(from,name),path.join(to,name));}
+ }
+ fs.writeFileSync(path.join(output,'js/config.js'),"'use strict';\nwindow.SELLERPRO_CONFIG=Object.freeze("+JSON.stringify(cfg)+");\n");
+ if(fs.existsSync(path.join(root,'logo.png')))safeCopy(path.join(root,'logo.png'),path.join(output,'logo.png'));
+ fs.renameSync(output,dst);output=null;console.log('Artefato estático preparado. Nenhum upload executado.');
+}catch(e){if(output&&fs.existsSync(output))fs.rmSync(output,{recursive:true,force:true});console.error('Empacotamento bloqueado. Verifique a configuração pública e o template.');process.exitCode=1;}
