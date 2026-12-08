@@ -11,6 +11,12 @@ async function tests(){
  const m=createMfa(auth);const reject=async fn=>{let rejected=false;try{await fn()}catch{rejected=true}eq(rejected,true)};
  eq((await m.state()).allowed,true);eq((await m.state()).required,false);
  const en=await m.enroll();eq(en.id,'synthetic-id');eq((await m.state()).pending.length,1);await reject(()=>m.enroll());await reject(()=>m.verify(en.id,'bad'));eq(calls,0);await reject(()=>m.verify(en.id,'999999'));eq((await m.state()).required,false);eq((await m.verify(en.id,'123456')).allowed,true);level='aal1';eq((await m.state()).allowed,false);await reject(()=>m.cancelPending(en.id));eq((await m.verify(en.id,'123456')).level,'aal2');await reject(()=>m.enroll());apiError=true;await reject(()=>m.state());apiError=false;level='aal1';factors=[];const again=await m.enroll();eq((await m.cancelPending(again.id)).pending.length,0);
+ // Fail closed for incomplete, unknown or duplicated factors.
+ level='aal1';
+ for(const bad of [[null],[{id:'bad',factor_type:'totp',status:'unknown'}],[{factor_type:'totp',status:'verified'}],[{id:'bad',status:'verified'}],[{id:'same',factor_type:'totp',status:'verified'},{id:'same',factor_type:'totp',status:'unverified'}]]){factors=bad;await reject(()=>m.state());}
+ factors=[{id:'phone-only',factor_type:'phone',status:'verified'}];await reject(()=>m.state());
+ factors=[{id:'valid',factor_type:'totp',status:'verified'}];eq((await m.state()).allowed,false);
+ factors=[];eq((await m.state()).allowed,true);
  return n;
 }
 tests().then(n=>console.log(n+' testes sintéticos aprovados')).catch(()=>{console.error('Teste falhou');process.exitCode=1});
