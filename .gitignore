@@ -12,3 +12,25 @@ node_modules/
 *.backup
 *.sql.gz
 *.pgpass
+
+# v0.40-SEC: planilhas, exportacoes privadas e material de credenciais
+*.csv
+*.tsv
+*.xls
+*.xlsx
+*.xlsm
+*.xlsb
+*.ods
+*.zip
+*.7z
+*.tar.gz
+*.bak
+*.pem
+*.key
+*.pfx
+*.p12
+*.sqlite
+*.sqlite3
+*.db
+/private-data/
+/exports-private/
