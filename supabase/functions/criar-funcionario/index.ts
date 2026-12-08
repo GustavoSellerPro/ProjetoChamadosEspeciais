@@ -78,6 +78,7 @@ serve(withMonitor('criar-funcionario',async (req,markVerified) => {
     }
 
     const authClient = createClient(url, publicKey, {
+      global: { headers: { Authorization: `Bearer ${token}` } },
       auth: {
         autoRefreshToken: false,
         persistSession: false
@@ -91,6 +92,8 @@ serve(withMonitor('criar-funcionario',async (req,markVerified) => {
       return respond({ erro: "Sessao invalida" }, 401);
     }
 
+    const gate = await authClient.rpc('sp40_mfa_session_ok');
+    if (gate.error || gate.data !== true) return respond({ erro: 'Verificação de segurança necessária' }, 403);
     // Conferir o perfil diretamente no banco
     const { data: perfil, error: perfilErro } =
       await admin

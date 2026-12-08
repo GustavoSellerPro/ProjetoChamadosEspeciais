@@ -38,9 +38,11 @@ serve(withMonitor('gerenciar-funcionarios',async (req,markVerified) => {
     const authHeader = req.headers.get('authorization') || '';
     const token = authHeader.match(/^Bearer\s+(.+)$/i)?.[1];
     if (!token) return json({ erro: 'Sessão necessária' }, 401);
-    const authClient = createClient(supabaseUrl, publishableKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    const authClient = createClient(supabaseUrl, publishableKey, { global: { headers: { Authorization: `Bearer ${token}` } }, auth: { persistSession: false, autoRefreshToken: false } });
     const { data: identity, error: identityError } = await authClient.auth.getUser(token);
     if (identityError || !identity.user) return json({ erro: 'Sessão inválida' }, 401);
+    const gate = await authClient.rpc('sp40_mfa_session_ok');
+    if (gate.error || gate.data !== true) return json({ erro: 'Verificação de segurança necessária' }, 403);
     const { data: adminProfile, error: profileError } = await admin.from('usuarios')
       .select('id,cargo,ativo,precisa_trocar_senha')
       .eq('id', identity.user.id).single();

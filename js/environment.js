@@ -1,3 +1,13 @@
 'use strict';
-// Validação contra configuração acidental; não substitui RLS ou isolamento por origem.
-window.SellerProEnvironment=Object.freeze({validate:function(config,location,mode){const TEST='https://qpczaqrnxjncetotuhwl.supabase.co',PROD='https://sshhyqywxwpijsosxdvz.supabase.co',TEST_SITE='https://gustavosellerpro.github.io',TEST_PATH='/ProjetoChamadosEspeciais/';if(!config||!location||!['TESTES','PRODUCAO'].includes(mode)||config.environment!==mode)return false;if(typeof config.publishableKey!=='string'||!/^sb_publishable_[A-Za-z0-9_-]+$/.test(config.publishableKey))return false;const path=location.pathname,local=/^http:\/\/(?:localhost|127\.0\.0\.1):[0-9]+$/.test(location.origin);if(mode==='TESTES')return config.url===TEST&&config.productionEnabled===false&&((location.origin===TEST_SITE&&[TEST_PATH,TEST_PATH+'index.html',TEST_PATH.slice(0,-1)].includes(path))||(local&&config.allowLocalhost===true));if(config.productionEnabled!==true||config.url!==PROD||typeof config.siteOrigin!=='string'||!/^https:\/\/[a-zA-Z0-9.-]+$/.test(config.siteOrigin)||config.siteOrigin===TEST_SITE||config.siteOrigin===TEST||config.siteOrigin===PROD||typeof config.sitePath!=='string'||!/^\/(?:[A-Za-z0-9_-]+\/)*$/.test(config.sitePath))return false;return location.origin===config.siteOrigin&&[config.sitePath,config.sitePath+'index.html'].includes(path)}});
+function environmentValidate(config,location,mode){
+ const urls={TESTES:'https://sshhyqywxwpijsosxdvz.supabase.co',PRODUCAO:'https://qpczaqrnxjncetotuhwl.supabase.co'};
+ const https=s=>typeof s==='string'&&/^https:\/\/[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?(?::443)?$/i.test(s);
+ if(!config||!location||!Object.prototype.hasOwnProperty.call(urls,mode)||config.environment!==mode||config.deploymentEnabled!==true||config.mfaEnabled!==true||config.url!==urls[mode]||!/^sb_publishable_[A-Za-z0-9_-]+$/.test(config.publishableKey||''))return false;
+ if(!https(config.siteOrigin)||!https(config.peerOrigin)||config.siteOrigin===config.peerOrigin||[urls.TESTES,urls.PRODUCAO,'https://gustavosellerpro.github.io'].includes(config.siteOrigin)||[urls.TESTES,urls.PRODUCAO,'https://gustavosellerpro.github.io'].includes(config.peerOrigin))return false;
+ if(typeof config.sitePath!=='string'||!/^\/(?:[A-Za-z0-9_-]+\/)*$/.test(config.sitePath))return false;
+ if(mode==='PRODUCAO'&&(config.productionEnabled!==true||config.allowLocalhost!==false))return false;
+ if(mode==='TESTES'&&config.productionEnabled!==false)return false;
+ const local=mode==='TESTES'&&config.allowLocalhost===true&&/^http:\/\/(?:localhost|127\.0\.0\.1):[0-9]+$/.test(location.origin);
+ return (location.origin===config.siteOrigin||local)&&[config.sitePath,config.sitePath+'index.html'].includes(location.pathname);
+}
+window.SellerProEnvironment=Object.freeze({validate:environmentValidate});

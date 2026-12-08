@@ -46,11 +46,14 @@ serve(withMonitor('definir-senha',async (req,markVerified) => {
     if (!bearer) return respond({ erro: "Faça login primeiro" }, 401);
 
     const auth = createClient(url, publishableKey, {
+      global: { headers: { Authorization: `Bearer ${bearer}` } },
       auth: { autoRefreshToken: false, persistSession: false },
     });
     const { data: { user }, error: identityError } = await auth.auth.getUser(bearer);
     if (identityError || !user) return respond({ erro: "Sessão inválida" }, 401);
 
+    const gate = await auth.rpc('sp40_mfa_session_ok');
+    if (gate.error || gate.data !== true) return respond({ erro: 'Verificação de segurança necessária' }, 403);
     const { data: perfil, error: perfilError } = await admin.from("usuarios")
       .select("ativo,precisa_trocar_senha")
       .eq("id", user.id)
