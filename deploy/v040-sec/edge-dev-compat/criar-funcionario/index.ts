@@ -19,8 +19,10 @@ const admin = createClient(url, secretKey, {
   }
 });
 
+const localMode=Deno.env.get('SELLERPRO_DEV_LOCAL_ONLY')==='SIM';
+const localOrigin='http://127.0.0.1:8765';
 const headers = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": localMode ? localOrigin : '*',
   "Access-Control-Allow-Headers":
     "authorization, apikey, content-type, x-client-info",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
@@ -36,6 +38,7 @@ function responder(dados: unknown, status = 200) {
 }
 
 serve(async (req) => {
+  if (localMode && req.headers.get('Origin')!==localOrigin) return responder({erro:'Origem local não autorizada'},403);
   if (req.method === "OPTIONS") {
     return new Response(null, { headers });
   }
