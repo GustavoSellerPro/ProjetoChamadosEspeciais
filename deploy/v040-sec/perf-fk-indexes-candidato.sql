@@ -1,0 +1,25 @@
+-- Candidato DEV: somente índices adicionais. Não executar em PROD sem análise e aprovação.
+BEGIN;
+SET LOCAL lock_timeout='3s';
+SET LOCAL statement_timeout='60s';
+CREATE INDEX sp42_anexos_chamado_id_idx ON public.anexos (chamado_id);
+CREATE INDEX sp42_anexos_chamados_criado_por_idx ON public.anexos_chamados (criado_por);
+CREATE INDEX sp42_anexos_chamados_tratativa_id_idx ON public.anexos_chamados (tratativa_id);
+CREATE INDEX sp42_atividades_chamado_id_idx ON public.atividades (chamado_id);
+CREATE INDEX sp42_atividades_usuario_id_idx ON public.atividades (usuario_id);
+CREATE INDEX sp42_chamados_categoria_id_idx ON public.chamados (categoria_id);
+CREATE INDEX sp42_chamados_responsavel_id_idx ON public.chamados (responsavel_id);
+CREATE INDEX sp42_entradas_forms_chamado_id_idx ON public.entradas_forms (chamado_id);
+CREATE INDEX sp42_formularios_recebidos_chamado_id_idx ON public.formularios_recebidos (chamado_id);
+CREATE INDEX sp42_formularios_recebidos_processado_por_idx ON public.formularios_recebidos (processado_por);
+CREATE INDEX sp42_historico_chamados_responsavel_id_idx ON public.historico_chamados (responsavel_id);
+CREATE INDEX sp42_historico_chamados_ticket_zendesk_id_idx ON public.historico_chamados (ticket_zendesk_id);
+CREATE INDEX sp42_mensagens_ticket_zendesk_id_idx ON public.mensagens (ticket_zendesk_id);
+CREATE INDEX sp42_sp34_conferencias_ator_id_idx ON public.sp34_conferencias (ator_id);
+CREATE INDEX sp42_sp35_alertas_chamado_id_idx ON public.sp35_alertas (chamado_id);
+CREATE INDEX sp42_sp35_modelos_atualizado_por_idx ON public.sp35_modelos (atualizado_por);
+CREATE INDEX sp42_sp37_reunioes_atualizado_por_idx ON public.sp37_reunioes (atualizado_por);
+CREATE INDEX sp42_sp37_reunioes_criado_por_idx ON public.sp37_reunioes (criado_por);
+CREATE INDEX sp42_tratativas_responsavel_id_idx ON public.tratativas (responsavel_id);
+CREATE INDEX sp42_tratativas_ticket_zendesk_id_idx ON public.tratativas (ticket_zendesk_id);
+COMMIT;

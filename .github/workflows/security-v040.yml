@@ -26,6 +26,7 @@ jobs:
           node tests/cors-v040.cjs
           node -e 'const fs=require("node:fs"),m=require("node:module"),cp=require("node:child_process");for(const p of process.argv.slice(1)){const src=m.stripTypeScriptTypes(fs.readFileSync(p,"utf8"));cp.execFileSync(process.execPath,["--check","--input-type=module"],{input:src,stdio:["pipe","pipe","inherit"]});}' deploy/v040-sec/edge-dev-cloudflare/*/*.ts
           node tests/routing-v040.cjs
+          node tests/forms-appscript-v041.cjs
           node tests/horario-v039.cjs
           node scripts/serve-dev-local.cjs --self-test
           node scripts/build-static-sec.cjs --self-test

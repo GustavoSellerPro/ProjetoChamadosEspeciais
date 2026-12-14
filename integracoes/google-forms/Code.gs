@@ -56,7 +56,7 @@ function sendPayload_(payload, config) {
   });
   var code = response.getResponseCode();
   if (code < 200 || code >= 300) {
-    throw new Error('Webhook respondeu HTTP ' + code + ' — ' + response.getContentText().slice(0, 300));
+    throw new Error('Webhook respondeu HTTP ' + code + '. Consulte o diagnóstico no ambiente autorizado.');
   }
   return response.getContentText();
 }
