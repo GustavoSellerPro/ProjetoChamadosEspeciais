@@ -1,0 +1,40 @@
+name: v0.40-SEC - testes isolados
+on:
+  push:
+    branches:
+      - sec/v040-isolamento-mfa
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Testes sem rede ou credenciais
+        run: |
+          node --version
+          node tests/security-v040.cjs
+          node tests/routing-v040.cjs
+          node tests/horario-v039.cjs
+          node scripts/serve-dev-local.cjs --self-test
+          node scripts/build-static-sec.cjs --self-test
+          node scripts/check-private-data.cjs --self-test
+          for f in js/*.js; do node --check "$f"; done
+      - name: Testar empacotamento com chave ficticia
+        env:
+          SELLERPRO_PUBLIC_CONFIG: '{"url":"https://sshhyqywxwpijsosxdvz.supabase.co","publishableKey":"sb_publishable_synthetic_only","environment":"TESTES","siteOrigin":"https://dev.example.com","peerOrigin":"https://prod.example.com","sitePath":"/","deploymentEnabled":true,"productionEnabled":false,"mfaEnabled":true,"allowLocalhost":false}'
+        run: |
+          node scripts/build-static-sec.cjs
+          test -f dist/index.html
+          test -f dist/js/config.js
+          test ! -e dist/supabase
+          test ! -e dist/docs
+          test ! -e dist/deploy
+          test ! -e dist/integracoes
+          test ! -e dist/tests
+          test ! -e dist/.git
+          rm -rf dist
