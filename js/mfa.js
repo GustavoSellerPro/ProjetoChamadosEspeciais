@@ -1,12 +1,20 @@
 'use strict';
 // O SVG retornado pelo Auth é usado apenas como imagem local, nunca como HTML ou URL remota.
 function qrImageSource(value){
- if(typeof value!=='string'||value.length>200000)return '';
+ if(typeof value!=='string'||value.length>1000000)return '';
  try{
   let svg=value.trim();
-  const prefix=/^data:image\/svg\+xml(?:;(?:utf-8|charset=utf-8))?,/i;
-  if(prefix.test(svg)){svg=svg.replace(prefix,'');if(!svg.trimStart().startsWith('<'))svg=decodeURIComponent(svg);}
-  if(!/^<svg(?:\s|>)/i.test(svg.trim())||!/<\/svg>\s*$/i.test(svg))return '';
+  const prefix=/^data:image\/svg\+xml(?:;(?:utf-?8|charset=utf-?8))?(;base64)?,/i;
+  const match=svg.match(prefix);
+  if(match){svg=svg.slice(match[0].length);if(match[1])svg=atob(svg);else if(/^\s*%3c/i.test(svg))svg=decodeURIComponent(svg);}
+  else if(/^\s*%3c/i.test(svg))svg=decodeURIComponent(svg);
+  // SVGo pode escrever declaração XML, comentários e DOCTYPE antes da raiz.
+  svg=svg.trim().replace(/^<\?xml\s[^?]*\?>\s*/i,'');
+  svg=svg.replace(/^(?:\s*<!--[\s\S]*?-->\s*)+/,'');
+  svg=svg.replace(/^<!DOCTYPE\s+svg\b[^\[<>]*>\s*/i,'');
+  svg=svg.replace(/^(?:\s*<!--[\s\S]*?-->\s*)+/,'').trim();
+  svg=svg.replace(/(?:\s*<!--[\s\S]*?-->\s*)+$/,'').trim();
+  if(!/^<svg(?:\s|>)/i.test(svg)||!/<\/svg>\s*$/i.test(svg)||/<!DOCTYPE|<!ENTITY/i.test(svg))return '';
   return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
  }catch{return ''}
 }
