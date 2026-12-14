@@ -59,14 +59,14 @@ REVOKE ALL ON FUNCTION private.sp40_employee_delete_ready(uuid) FROM PUBLIC, ano
 GRANT EXECUTE ON FUNCTION private.sp40_employee_delete_ready(uuid) TO service_role;
 CREATE OR REPLACE FUNCTION public.sp40_employee_delete_ready(p_id uuid)
 RETURNS boolean LANGUAGE sql VOLATILE SECURITY INVOKER SET search_path TO ''
-AS $ SELECT private.sp40_employee_delete_ready(p_id); $;
+AS $$ SELECT private.sp40_employee_delete_ready(p_id); $$;
 REVOKE ALL ON FUNCTION public.sp40_employee_delete_ready(uuid) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.sp40_employee_delete_ready(uuid) TO service_role;
-DO $ BEGIN
+DO $$ BEGIN
  IF has_function_privilege('anon','public.sp40_employee_delete_ready(uuid)','EXECUTE')
  OR has_function_privilege('authenticated','public.sp40_employee_delete_ready(uuid)','EXECUTE')
  OR NOT has_function_privilege('service_role','public.sp40_employee_delete_ready(uuid)','EXECUTE')
  OR public.sp40_employee_delete_ready('00000000-0000-4000-8000-000000000000'::uuid)
  THEN RAISE EXCEPTION 'Falha na proteção de exclusão'; END IF;
-END $;
+END $$;
 COMMIT;
