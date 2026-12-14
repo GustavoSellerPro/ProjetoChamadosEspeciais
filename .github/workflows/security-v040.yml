@@ -19,6 +19,8 @@ jobs:
         run: |
           node --version
           node tests/security-v040.cjs
+          node tests/cors-v040.cjs
+          for f in deploy/v040-sec/edge-dev-cloudflare/*/*.ts; do node --check "$f"; done
           node tests/routing-v040.cjs
           node tests/horario-v039.cjs
           node scripts/serve-dev-local.cjs --self-test
