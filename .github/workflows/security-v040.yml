@@ -28,6 +28,7 @@ jobs:
       - name: Auditoria preventiva do checkout (diagnostico)
         run: node scripts/check-private-data.cjs --staged
       - name: Auditoria historica (diagnostico, sem valores)
+        if: always()
         continue-on-error: true
         run: node scripts/check-private-data.cjs --history
       - name: Testar empacotamento com chave ficticia

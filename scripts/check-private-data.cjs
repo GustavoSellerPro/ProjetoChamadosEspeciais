@@ -44,7 +44,7 @@ function selfTest(){
  assert(inspect("arquivo.txt","pessoa@"+"mail.invalid").includes("email a revisar"),"email");
  assert(inspect("arquivo.txt","pessoa@"+"example.com").length===0,"synthetic email");
  assert(inspect("arquivo.txt","123"+".456"+".789"+"-00").includes("documento pessoal formatado"),"document");
- assert(inspect("arquivo.txt","postgresql://user"+":"+"fake"+"@localhost/db").includes("credencial de banco"),"connection");
+ assert(inspect("arquivo.txt",["postgresql","://","user",":","fake","@localhost/db"].join("")).includes("credencial de banco"),"connection");
  assert(inspect("deploy/v040-sec/dev-dados-ficticios.sql","teste@"+"example.invalid").length===0,"fixture email");
  assert(inspect("js/app.js","teste@"+"example.invalid").includes("email a revisar"),"no fixture bypass in frontend");
  return 14;
