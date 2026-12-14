@@ -20,6 +20,7 @@ jobs:
           node --version
           node tests/security-v040.cjs
           node tests/mfa-qr-v040.cjs
+          node tests/employee-delete-v040.cjs
           node tests/recovery-v040.cjs
           node tests/export-v040.cjs
           node tests/cors-v040.cjs

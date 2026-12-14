@@ -1,0 +1,5 @@
+# Exclusão de funcionários — candidato DEV
+
+Dois passos: desativar o acesso operacional de conta comum, depois solicitar exclusão definitiva se não houver vínculos. Administradores e conta própria protegidos. Nenhum usuário é removido pela instalação. A desativação mantém perfil e histórico e não promete revogar imediatamente JWTs já emitidos. A exclusão usa API Auth no servidor, com verificação de dependências e gatilho de proteção do perfil em cascata. As referências de auditoria/telemetria também são consideradas. A conta com histórico permanece desativada. Não apagar registros vinculados para forçar a exclusão.
+
+A função SQL de preparação deve ser homologada antes de atualizar a Edge Function gerenciar-funcionarios; sem ela a exclusão falha de forma fechada. A função cria-funcionario mantém seu rollback de criação. O código candidato não deve ser publicado em produção. Após implantação, testar com conta comum descartável, inclusive rejeição de autoexclusão/admin, histórico preservado e acesso bloqueado. Não compartilhar senhas/tokens. Não excluir contas reais durante a homologação.

@@ -45,6 +45,29 @@ serve(withMonitor('gerenciar-funcionarios',async (req,markVerified) => {
       if (error) return json({ erro: 'Não foi possível listar os funcionários' }, 500);
       return json({ usuarios: data || [] });
     }
+    if (payload.action === 'desativar' || payload.action === 'excluir') {
+      const id = String(payload.user_id || '');
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return json({ erro: 'Funcionário inválido' }, 400);
+      if (id === identity.user.id || payload.confirmar !== true) return json({ erro: 'Operação não autorizada ou sem confirmação' }, 403);
+      const {data: target,error: targetError}=await admin.from('usuarios').select('id,cargo,ativo').eq('id',id).single();
+      if(targetError||!target)return json({erro:'Funcionário não encontrado'},404);
+      if(target.cargo!=='usuario')return json({erro:'Contas administrativas são protegidas'},403);
+      if(payload.action==='desativar'){
+        if(!target.ativo)return json({sucesso:true,desativado:true});
+        const {data: changed,error}=await admin.from('usuarios').update({ativo:false}).eq('id',id).eq('cargo','usuario').eq('ativo',true).select('id').single();
+        if(error||!changed)return json({erro:'Não foi possível desativar o funcionário'},409);
+        return json({sucesso:true,desativado:true});
+      }
+      if(target.ativo!==false)return json({erro:'Desative o acesso antes de excluir definitivamente'},409);
+      const guard=await admin.rpc('sp40_employee_delete_ready',{p_id:id});
+      if(guard.error)return json({erro:'Proteção de exclusão indisponível. Nenhum dado foi excluído.'},503);
+      if(guard.data!==true)return json({erro:'Exclusão bloqueada: há vínculos, histórico ou proteção indisponível. Mantenha a conta desativada.'},409);
+      const {error: deleteError}=await admin.auth.admin.deleteUser(id);
+      if(deleteError)return json({erro:'Exclusão não concluída. Confira o histórico e mantenha a conta desativada.'},409);
+      const {data: remaining,error: checkError}=await admin.from('usuarios').select('id').eq('id',id).maybeSingle();
+      if(checkError||remaining)return json({erro:'Não foi possível confirmar a remoção do perfil. Atualize a lista antes de repetir.'},500);
+      return json({sucesso:true,excluido:true});
+    }
     if (payload.action === 'resetar') {
       const id = String(payload.user_id || '');
       const senha = String(payload.nova_senha || '');
