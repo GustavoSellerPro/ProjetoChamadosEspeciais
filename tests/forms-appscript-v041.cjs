@@ -4,7 +4,7 @@ const source=fs.readFileSync('integracoes/google-forms/Code.gs','utf8')+'\n'+fs.
 const DEV='https://sshhyqywxwpijsosxdvz.supabase.co',PROD='https://qpczaqrnxjncetotuhwl.supabase.co',NEW='synthetic-new-01',OLD='synthetic-old-01';
 let checks=0;const eq=(a,b)=>{assert.equal(a,b);checks++};const reject=(fn,re)=>{assert.throws(fn,re);checks++};
 function harness(options={}){
- const props={SELLERPRO_ENVIRONMENT:'TESTES',SELLERPRO_DEPLOYMENT_ENABLED:'SIM',FORMS_SOURCE_CLASS:'SYNTHETIC',FORMS_HISTORICO_SHEET_ID:OLD,FORMS_NOVO_SHEET_ID:NEW,WEBHOOK_URL:DEV+'/functions/v1/receber-formulario',FORMS_WEBHOOK_SECRET:'synthetic-value-'.repeat(3),SHEETS_TO_SYNC:'Respostas',...options.props};
+ const props={SELLERPRO_ENVIRONMENT:'TESTES',SELLERPRO_DEPLOYMENT_ENABLED:'SIM',FORMS_SOURCE_CLASS:'SYNTHETIC',FORMS_HISTORICO_SHEET_ID:OLD,FORMS_NOVO_SHEET_ID:NEW,WEBHOOK_URL:DEV+'/functions/v1/receber-formulario',FORMS_WEBHOOK_SECRET:'fixture-'.repeat(6),SHEETS_TO_SYNC:'Respostas',...options.props};
  const calls=[],triggers=[],logs=[];let activeId=options.activeId??NEW,http=options.http??200;
  const values=[['Data','Nome Completo'],[new Date('2026-01-01T12:00:00Z'),'Pessoa Sintetica']];
  const sheet={getName:()=>options.sheetName??'Respostas',getSheetId:()=>123,getParent:()=>({getId:()=>activeId}),getLastRow:()=>2,getLastColumn:()=>2,getRange:(row,col,n=1,m=1)=>({getValue:()=>values[row-1][col-1],getValues:()=>values.slice(row-1,row-1+n).map(v=>v.slice(col-1,col-1+m)),getDisplayValues:()=>values.slice(row-1,row-1+n).map(v=>v.slice(col-1,col-1+m).map(String))})};

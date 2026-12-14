@@ -66,6 +66,8 @@ function inspectBlob(oid,path){
  const hits=inspect(path,binary?'':buf.toString('utf8'));
  if(binary)skipped++;else scanned++;
  if(args.includes('--history')&&path==='scripts/check-private-data.cjs'&&reviewedFixtureBlobs.has(oid)&&hits.length===1&&hits[0]==='credencial de banco'){reviewedHistoricalFixtures++;return;}
+ // Exceção histórica exata: teste de Apps Script com valor fictício repetido, sem credencial real.
+ if(args.includes('--history')&&path==='tests/forms-appscript-v041.cjs'&&oid==='026b6a91cf3320b54789450118308ccc373cfff5'&&hits.length===1&&hits[0]==='segredo literal'){reviewedHistoricalFixtures++;return;}
  if(hits.length){flagged++;for(const h of hits)counts.set(h,(counts.get(h)||0)+1);}
 }
 try{
