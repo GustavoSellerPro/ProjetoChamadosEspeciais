@@ -1,0 +1,7 @@
+# Status da hospedagem — 14/12/2026
+
+- Responsável apresentou tela de URL Configuration com os dois redirects HTTPS de recuperação do DEV adicionados. A captura não mostra o identificador do projeto; a confirmação independente da configuração Auth não está disponível no conector. Site URL e entrada local existente preservados.
+- GitHub Actions: execução 49292545261 aprovada, 172 verificações sintéticas contabilizadas; auditoria textual sem alerta não esclarecido, quatro versões binárias não inspecionadas. Não substitui homologação de runtime.
+- Tentativa de implantação de `criar-funcionario` no Supabase DEV pelo conector foi bloqueada pelas configurações de segurança da ferramenta. Não contornar nem desativar controles. Inventário posterior confirmou versões existentes: criar-funcionario v5, definir-senha v4, gerenciar-funcionarios v1 e receber-formulario v1, todas ativas. Nenhuma função foi atualizada.
+- DEV: 27 tabelas públicas com RLS, 91 políticas (36 restritivas). RPC público de gate MFA com SECURITY INVOKER, implementação privada com SECURITY DEFINER; execução negada a anon. Não inferir cobertura integral de MFA apenas pelo inventário.
+- Cloudflare DEV e futuro PROD permanecem configurados para publicar apenas página neutra, sem deploy automático ou previews. Não liberar o aplicativo conectado antes de revisar o bloqueio de implantação com suporte e homologar as funções, recuperação e acesso real no DEV. Preservar a produção e integrações.
