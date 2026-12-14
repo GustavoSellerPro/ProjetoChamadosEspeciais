@@ -1,0 +1,21 @@
+'use strict';
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const window={};vm.runInNewContext(fs.readFileSync('js/mfa.js','utf8'),{window});
+const {qrImageSource,create}=window.SellerProMfa;
+const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10"/></svg>';
+const canonical='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+let n=0;const eq=(x,y)=>{assert.equal(x,y);n++};
+(async()=>{
+ eq(qrImageSource(svg),canonical);
+ eq(qrImageSource('data:image/svg+xml;utf-8,'+encodeURIComponent(svg)),canonical);
+ eq(qrImageSource('data:image/svg+xml;utf-8,'+svg),canonical);
+ eq(qrImageSource(canonical),canonical);
+ for(const v of [undefined,null,'https://example.com/qr','javascript:alert(1)','data:text/html,<svg></svg>','data:image/svg+xml,%ZZ','<img>','<svg>','a'.repeat(200001)])eq(qrImageSource(v),'');
+ const ok=data=>({data,error:null});
+ const m=create({mfa:{getAuthenticatorAssuranceLevel:async()=>ok({currentLevel:'aal1',nextLevel:'aal1'}),listFactors:async()=>ok({all:[]}),enroll:async()=>ok({id:'synthetic-id',totp:{secret:'SYNTHETIC_TEST_VALUE',qr_code:canonical}})}});
+ const en=await m.enroll();eq(en.id,'synthetic-id');eq(en.qrCode,canonical);eq(en.secret,'SYNTHETIC_TEST_VALUE');
+ const m2=create({mfa:{getAuthenticatorAssuranceLevel:async()=>ok({currentLevel:'aal1',nextLevel:'aal1'}),listFactors:async()=>ok({all:[]}),enroll:async()=>ok({id:'synthetic-id',totp:{secret:'SYNTHETIC_TEST_VALUE',qr_code:'https://example.com/qr'}})}});
+ eq((await m2.enroll()).qrCode,'');
+ const app=fs.readFileSync('js/app.js','utf8');eq(app.includes('qr.src=en.qrCode'),true);eq(app.includes("en.qrCode=''"),true);eq(app.includes("removeAttribute('src')"),true);eq(app.includes('manual.open=true'),true);
+ console.log(n+' verificações sintéticas de QR MFA aprovadas');
+})().catch(e=>{console.error(e);process.exitCode=1});
