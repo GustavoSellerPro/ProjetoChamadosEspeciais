@@ -56,13 +56,16 @@ const args=process.argv.slice(2);
 if(args.includes('--self-test')){console.log('Testes sintéticos aprovados: '+selfTest());process.exit(0);}
 if(args.some(x=>!['--history','--staged'].includes(x))){console.error('Uso: node scripts/check-private-data.cjs [--staged|--history|--self-test]');process.exit(2);}
 function git(a){return execFileSync('git',a,{maxBuffer:64*1024*1024,stdio:['ignore','pipe','pipe']});}
-const counts=new Map(),seen=new Set();let scanned=0,skipped=0,flagged=0;
+const counts=new Map(),seen=new Set();let scanned=0,skipped=0,flagged=0,reviewedHistoricalFixtures=0;
+// Blobs históricos examinados individualmente: somente exemplo de conexão fictícia do próprio teste.
+const reviewedFixtureBlobs=new Set(['ecd34da88947089c127367c8cdd4de54a54fff14','a90dc7ce0bb140107d1c7cc73db04f483212fdb4']);
 function inspectBlob(oid,path){
  const key=oid+'\0'+path;if(seen.has(key))return;seen.add(key);
  const buf=git(['cat-file','blob',oid]);
  const binary=buf.includes(0)||/\.(png|jpe?g|gif|webp|ico|woff2?)$/i.test(path);
  const hits=inspect(path,binary?'':buf.toString('utf8'));
  if(binary)skipped++;else scanned++;
+ if(args.includes('--history')&&path==='scripts/check-private-data.cjs'&&reviewedFixtureBlobs.has(oid)&&hits.length===1&&hits[0]==='credencial de banco'){reviewedHistoricalFixtures++;return;}
  if(hits.length){flagged++;for(const h of hits)counts.set(h,(counts.get(h)||0)+1);}
 }
 try{
@@ -73,7 +76,7 @@ try{
  }else{
   for(const entry of git(['ls-files','--stage','-z']).toString('utf8').split('\0')){if(!entry)continue;const m=/^(\d+) ([0-9a-f]+) (\d+)\t([\s\S]+)$/.exec(entry);if(m){if(m[3]!=='0')throw Error('Index com conflito');if(m[1]!=='160000')inspectBlob(m[2],m[4]);}}
  }
- console.log(JSON.stringify({textos:scanned,binariosNaoInspecionados:skipped,arquivosSinalizados:flagged,categorias:Object.fromEntries(counts)},null,2));
+ console.log(JSON.stringify({textos:scanned,binariosNaoInspecionados:skipped,arquivosSinalizados:flagged,fixturesHistoricasRevisadas:reviewedHistoricalFixtures,categorias:Object.fromEntries(counts)},null,2));
  process.exitCode=flagged?1:0;
 }catch{console.error('Verificacao incompleta: falha de leitura Git. Nao publique ate revisar.');process.exitCode=2;}
 
