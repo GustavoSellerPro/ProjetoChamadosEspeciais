@@ -1,6 +1,7 @@
 'use strict';
 // Gera exclusivamente artefato estático; não publica, não acessa banco ou rede.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const {inspect}=require('./check-private-data.cjs');
 function preparePublicConfig(raw,validate){
  const fields=['url','publishableKey','environment','siteOrigin','peerOrigin','sitePath','deploymentEnabled','productionEnabled','mfaEnabled','allowLocalhost'];
  const c=typeof raw==='string'?JSON.parse(raw):raw;
@@ -16,19 +17,36 @@ function rewriteHtml(s,mode){
  replace('Ambiente de desenvolvimento v0.38',mode==='TESTES'?'Homologação v0.40-SEC':'Central de Chamados v0.40-SEC');
  return s;
 }
-function packagingTests(validate,html){
+function renderHeaders(template,cfg){
+ const allowed=['https://sshhyqywxwpijsosxdvz.supabase.co','https://qpczaqrnxjncetotuhwl.supabase.co'];
+ if(!allowed.includes(cfg.url)||template.split('__SUPABASE_HTTPS__').length!==3||template.split('__SUPABASE_WSS__').length!==3)throw Error('Política de conexão inválida');
+ return template.replaceAll('__SUPABASE_HTTPS__',cfg.url).replaceAll('__SUPABASE_WSS__',cfg.url.replace('https:','wss:'));
+}
+function verifyPublicArtifact(dir){
+ for(const entry of fs.readdirSync(dir,{withFileTypes:true})){
+  const p=path.join(dir,entry.name);
+  if(entry.isDirectory()){verifyPublicArtifact(p);continue;}
+  if(!entry.isFile())throw Error('Artefato inesperado');
+  if(/\.(png|jpe?g|webp|ico)$/i.test(entry.name))continue;
+  if(inspect(entry.name,fs.readFileSync(p,'utf8')).length)throw Error('Possível dado privado no artefato');
+ }
+}
+function packagingTests(validate,html,headers){
  const p={url:'https://qpczaqrnxjncetotuhwl.supabase.co',publishableKey:'sb_'+'publishable_'+'synthetic',environment:'PRODUCAO',siteOrigin:'https://prod.example.com',peerOrigin:'https://dev.example.com',sitePath:'/',deploymentEnabled:true,productionEnabled:true,mfaEnabled:true,allowLocalhost:false};
  let n=0;const check=x=>{if(!x)throw Error('test failure');n++};
  const reject=c=>{let failed=false;try{preparePublicConfig(c,validate)}catch{failed=true}check(failed)};
  check(preparePublicConfig(JSON.stringify(p),validate).environment==='PRODUCAO');reject({...p,credential:'synthetic'});reject({...p,deploymentEnabled:false});reject({...p,mfaEnabled:false});reject({...p,sitePath:'/foo/'});reject({...p,allowLocalhost:true});reject({...p,publishableKey:'invalid'});reject({...p,url:'https://sshhyqywxwpijsosxdvz.supabase.co'});reject({...p,peerOrigin:p.siteOrigin});
  check(rewriteHtml(html,'PRODUCAO').includes('content="PRODUCAO"'));check(rewriteHtml(html,'TESTES').includes('Somente dados fictícios'));
+ const d={...p,url:'https://sshhyqywxwpijsosxdvz.supabase.co',environment:'TESTES',productionEnabled:false};
+ const h=renderHeaders(headers,d);check(h.includes(d.url));check(!h.includes(p.url));check(h.includes('wss://sshhyqywxwpijsosxdvz.supabase.co'));check(!h.includes('__SUPABASE_'));check(!renderHeaders(headers,p).includes(d.url));
  return n;
 }
 const root=path.resolve(__dirname,'..'),w={};
 vm.runInNewContext(fs.readFileSync(path.join(root,'js/environment.js'),'utf8'),{window:w});
 const validate=w.SellerProEnvironment.validate;
 const template=fs.readFileSync(path.join(root,'index.html'),'utf8');
-if(process.argv.includes('--self-test')){console.log(packagingTests(validate,template)+' verificações de empacotamento aprovadas');process.exit(0);}
+const headers=fs.readFileSync(path.join(root,'deploy/cloudflare-static-headers'),'utf8');
+if(process.argv.includes('--self-test')){console.log(packagingTests(validate,template,headers)+' verificações de empacotamento aprovadas');process.exit(0);}
 let output;
 try{
  const cfg=preparePublicConfig(process.env.SELLERPRO_PUBLIC_CONFIG,validate);
@@ -42,6 +60,7 @@ try{
  }
  fs.writeFileSync(path.join(output,'js/config.js'),"'use strict';\nwindow.SELLERPRO_CONFIG=Object.freeze("+JSON.stringify(cfg)+");\n");
  if(fs.existsSync(path.join(root,'logo.png')))safeCopy(path.join(root,'logo.png'),path.join(output,'logo.png'));
- safeCopy(path.join(root,'deploy/cloudflare-static-headers'),path.join(output,'_headers'));
+ fs.writeFileSync(path.join(output,'_headers'),renderHeaders(headers,cfg));
+ verifyPublicArtifact(output);
  fs.renameSync(output,dst);output=null;console.log('Artefato estático preparado. Nenhum upload executado.');
 }catch(e){if(output&&fs.existsSync(output))fs.rmSync(output,{recursive:true,force:true});console.error('Empacotamento bloqueado. Verifique a configuração pública e o template.');process.exitCode=1;}

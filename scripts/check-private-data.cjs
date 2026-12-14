@@ -23,6 +23,8 @@ function inspect(path,source){
   const e=m[0].toLowerCase();
   if(/@(?:example\.com|example\.org|example\.net|example\.test|test\.local|teste\.local|users\.noreply\.github\.com)$/.test(e))continue;
   if(["seuemail@empresa.com","nome@empresa.com"].includes(e))continue;
+  // Exceção restrita aos dois roteiros de dados fictícios, domínio reservado .invalid.
+  if(["deploy/v040-sec/dev-dados-ficticios.sql","deploy/v040-sec/dev-fluxos-sinteticos-rollback.sql"].includes(path)&&e.endsWith("@example.invalid"))continue;
   found.add("email a revisar");
  }
  return [...found];
@@ -42,9 +44,13 @@ function selfTest(){
  assert(inspect("arquivo.txt","pessoa@"+"mail.invalid").includes("email a revisar"),"email");
  assert(inspect("arquivo.txt","pessoa@"+"example.com").length===0,"synthetic email");
  assert(inspect("arquivo.txt","123"+".456"+".789"+"-00").includes("documento pessoal formatado"),"document");
- assert(inspect("arquivo.txt","postgresql://user:"+"fake"+"@localhost/db").includes("credencial de banco"),"connection");
- return 12;
+ assert(inspect("arquivo.txt","postgresql://user"+":"+"fake"+"@localhost/db").includes("credencial de banco"),"connection");
+ assert(inspect("deploy/v040-sec/dev-dados-ficticios.sql","teste@"+"example.invalid").length===0,"fixture email");
+ assert(inspect("js/app.js","teste@"+"example.invalid").includes("email a revisar"),"no fixture bypass in frontend");
+ return 14;
 }
+module.exports=Object.freeze({inspect});
+if(require.main===module){
 const {execFileSync}=require('node:child_process');
 const args=process.argv.slice(2);
 if(args.includes('--self-test')){console.log('Testes sintéticos aprovados: '+selfTest());process.exit(0);}
@@ -70,3 +76,5 @@ try{
  console.log(JSON.stringify({textos:scanned,binariosNaoInspecionados:skipped,arquivosSinalizados:flagged,categorias:Object.fromEntries(counts)},null,2));
  process.exitCode=flagged?1:0;
 }catch{console.error('Verificacao incompleta: falha de leitura Git. Nao publique ate revisar.');process.exitCode=2;}
+
+}
