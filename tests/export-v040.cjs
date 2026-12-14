@@ -1,0 +1,42 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const window={};
+vm.runInNewContext(fs.readFileSync('js/relatorios-export.js','utf8'),{window,TextEncoder});
+const exp=window.SellerProReportExport;
+let n=0;
+const check=(v)=>{assert.ok(v);n++;};
+const eq=(a,b)=>{assert.equal(a,b);n++;};
+const dangerous=['=1+1','+1','-1','@SOMA(1)','  =1','\ttexto','\rtexto','\ntexto','＝1','＋1','－1','＠SOMA(1)','\u0001=1','\u00a0=1'];
+for(const x of dangerous){const s=exp.csv([{name:'Teste',rows:[[x]]}]);check(s.includes('"'+ "'"+x+'"'));}
+const csv=exp.csv([{name:'Contexto',rows:[['A;B','C"D','acentuação',null,-42,123.5],['texto normal','00123']]}]);
+check(csv.startsWith('\ufeff'));
+check(csv.includes('"A;B";"C""D";"acentuação";"";"-42";"123.5"'));
+check(csv.includes('"texto normal";"00123"'));
+check(csv.includes('\r\n'));
+const bytes=Buffer.from(exp.workbook([{name:'Contexto',rows:[[1,-5,'=1+1','<x>&"','00123',null]]},{name:'Indicadores',rows:[['Total',42]]}]));
+const parts=new Map();
+let pos=0;
+while(bytes.readUInt32LE(pos)===0x04034b50){
+ eq(bytes.readUInt16LE(pos+8),0);
+ const size=bytes.readUInt32LE(pos+18),len=bytes.readUInt16LE(pos+26),extra=bytes.readUInt16LE(pos+28);
+ const name=bytes.subarray(pos+30,pos+30+len).toString('utf8');
+ const start=pos+30+len+extra;
+ parts.set(name,bytes.subarray(start,start+size).toString('utf8'));
+ pos=start+size;
+}
+eq(parts.size,6);
+eq(bytes.readUInt32LE(pos),0x02014b50);
+eq(bytes.readUInt32LE(bytes.length-22),0x06054b50);
+eq(bytes.readUInt16LE(bytes.length-12),6);
+for(const p of ['[Content_Types].xml','_rels/.rels','xl/workbook.xml','xl/_rels/workbook.xml.rels','xl/worksheets/sheet1.xml','xl/worksheets/sheet2.xml'])check(parts.has(p));
+const sheet=parts.get('xl/worksheets/sheet1.xml');
+check(sheet.includes('<c r="A1"><v>1</v></c>'));
+check(sheet.includes('<c r="B1"><v>-5</v></c>'));
+check(sheet.includes('r="C1" t="inlineStr"'));
+check(sheet.includes('=1+1'));
+check(!/<f(?:\s|>)/.test(sheet));
+check(sheet.includes('&lt;x&gt;&amp;&quot;'));
+check(sheet.includes('00123'));
+check(parts.get('xl/worksheets/sheet2.xml').includes('<v>42</v>'));
+check(parts.get('xl/workbook.xml').includes('name="Indicadores"'));
+console.log(n+' verificações sintéticas de exportação aprovadas');
