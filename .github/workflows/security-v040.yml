@@ -24,6 +24,9 @@ jobs:
           node scripts/build-static-sec.cjs --self-test
           node scripts/check-private-data.cjs --self-test
           for f in js/*.js; do node --check "$f"; done
+      - name: Auditoria preventiva do checkout (diagnostico)
+        continue-on-error: true
+        run: node scripts/check-private-data.cjs --staged
       - name: Testar empacotamento com chave ficticia
         env:
           SELLERPRO_PUBLIC_CONFIG: '{"url":"https://sshhyqywxwpijsosxdvz.supabase.co","publishableKey":"sb_publishable_synthetic_only","environment":"TESTES","siteOrigin":"https://dev.example.com","peerOrigin":"https://prod.example.com","sitePath":"/","deploymentEnabled":true,"productionEnabled":false,"mfaEnabled":true,"allowLocalhost":false}'
@@ -31,6 +34,10 @@ jobs:
           node scripts/build-static-sec.cjs
           test -f dist/index.html
           test -f dist/js/config.js
+          test -f dist/_headers
+          cmp deploy/cloudflare-static-headers dist/_headers
+          test -f deploy/cloudflare-holding/index.html
+          test -f deploy/cloudflare-holding/_headers
           test ! -e dist/supabase
           test ! -e dist/docs
           test ! -e dist/deploy

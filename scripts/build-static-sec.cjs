@@ -42,5 +42,6 @@ try{
  }
  fs.writeFileSync(path.join(output,'js/config.js'),"'use strict';\nwindow.SELLERPRO_CONFIG=Object.freeze("+JSON.stringify(cfg)+");\n");
  if(fs.existsSync(path.join(root,'logo.png')))safeCopy(path.join(root,'logo.png'),path.join(output,'logo.png'));
+ safeCopy(path.join(root,'deploy/cloudflare-static-headers'),path.join(output,'_headers'));
  fs.renameSync(output,dst);output=null;console.log('Artefato estático preparado. Nenhum upload executado.');
 }catch(e){if(output&&fs.existsSync(output))fs.rmSync(output,{recursive:true,force:true});console.error('Empacotamento bloqueado. Verifique a configuração pública e o template.');process.exitCode=1;}
