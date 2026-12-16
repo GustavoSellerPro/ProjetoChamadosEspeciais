@@ -42,8 +42,8 @@ const SHADOW_SCHEMAS = Object.freeze({
 });
 
 const SHADOW_PINS = Object.freeze({
- historico:{source:'0aebb80796200132faf55feb7e652e5daaa062562e6dcda3545b365e591b8b38',target:'138524cf4c192a53374ff3d9d3952788be47dd0e003c83b92f15878d1c532a45',sourceTab:304393104},
- novo:{source:'89bff6df389ea5361b4c469be8a5e998af2db7a4435c334fdf151e82bc08aaeb',target:'14817b56c41cc2f23f9049f92fec87e91a98505274abeecae74ff60a5704f51c',sourceTab:173145746}
+ historico:{source:'0aebb80796200132faf55feb7e652e5daaa062562e6dcda3545b365e591b8b38',target:'138524cf4c192a53374ff3d9d3952788be47dd0e003c83b92f15878d1c532a45',sourceTab:304393104,targetTab:41001},
+ novo:{source:'89bff6df389ea5361b4c469be8a5e998af2db7a4435c334fdf151e82bc08aaeb',target:'14817b56c41cc2f23f9049f92fec87e91a98505274abeecae74ff60a5704f51c',sourceTab:173145746,targetTab:41002}
 });
 const SHADOW_URL='https://sshhyqywxwpijsosxdvz.supabase.co/functions/v1/receber-formulario';
 const SHADOW_SIZE=5, SHADOW_LIMIT=500;
@@ -74,7 +74,7 @@ function shadowConfig_(props){
  const c={};
  for(const kind of ['historico','novo']){
    const prefix='SHADOW_'+kind.toUpperCase()+'_',source=props.getProperty(prefix+'SOURCE_ID'),target=props.getProperty(prefix+'TARGET_ID'),tab=props.getProperty(prefix+'TARGET_TAB');
-   if(!source||!target||!tab||!/^[0-9]{1,10}$/.test(tab)||shadowHash_(source)!==SHADOW_PINS[kind].source||shadowHash_(target)!==SHADOW_PINS[kind].target||source===target)shadowFail_('ROTEAMENTO_BLOQUEADO');
+   if(!source||!target||!tab||!/^[0-9]{1,10}$/.test(tab)||shadowHash_(source)!==SHADOW_PINS[kind].source||shadowHash_(target)!==SHADOW_PINS[kind].target||Number(tab)!==SHADOW_PINS[kind].targetTab||source===target)shadowFail_('ROTEAMENTO_BLOQUEADO');
    c[kind]={source,target,tab:Number(tab),sourceTab:SHADOW_PINS[kind].sourceTab};
  }
  if(new Set([c.historico.source,c.historico.target,c.novo.source,c.novo.target]).size!==4)shadowFail_('ROTEAMENTO_BLOQUEADO');
