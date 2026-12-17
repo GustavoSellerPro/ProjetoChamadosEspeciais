@@ -13,8 +13,8 @@ function rewriteHtml(s,mode){
  const replace=(a,b)=>{if(s.split(a).length!==2)throw Error('Template inesperado.');s=s.replace(a,b)};
  replace('<meta name="sellerpro-environment" content="TESTES">','<meta name="sellerpro-environment" content="'+mode+'">');
  replace('<title>Seller Pro · Central de Chamados [TESTES]</title>','<title>Seller Pro · Central de Chamados ['+mode+']</title>');
- replace('AMBIENTE DE TESTES · v0.38 · Homologação · Não utilizar para atendimento real',mode==='TESTES'?'AMBIENTE DE TESTES · v0.40-SEC · Somente dados fictícios':'AMBIENTE DE PRODUÇÃO · v0.40-SEC');
- replace('Ambiente de desenvolvimento v0.38',mode==='TESTES'?'Homologação v0.40-SEC':'Central de Chamados v0.40-SEC');
+ replace('AMBIENTE DE TESTES · v0.38 · Homologação · Não utilizar para atendimento real',mode==='TESTES'?'AMBIENTE DE TESTES · v0.46 · Somente dados fictícios':'AMBIENTE DE PRODUÇÃO · v0.40-SEC');
+ replace('Ambiente de desenvolvimento v0.38',mode==='TESTES'?'Homologação v0.46':'Central de Chamados v0.40-SEC');
  return s;
 }
 function renderHeaders(template,cfg){
@@ -61,6 +61,17 @@ try{
  fs.writeFileSync(path.join(output,'js/config.js'),"'use strict';\nwindow.SELLERPRO_CONFIG=Object.freeze("+JSON.stringify(cfg)+");\n");
  if(fs.existsSync(path.join(root,'logo.png')))safeCopy(path.join(root,'logo.png'),path.join(output,'logo.png'));
  fs.writeFileSync(path.join(output,'_headers'),renderHeaders(headers,cfg));
+ // Comparação temporária com a interface da main em 4af8847, isolada no DEV.
+ if(cfg.environment==='TESTES'&&cfg.siteOrigin==='https://sellerpro-chamados-dev.pages.dev'){
+  const prior=path.join(root,'deploy/comparacao-main'),dest=path.join(output,'comparar');
+  fs.mkdirSync(dest);
+  for(const dir of ['js','css','assets'])fs.cpSync(path.join(output,dir),path.join(dest,dir),{recursive:true});
+  for(const name of ['js/app.js','css/style.css'])safeCopy(path.join(prior,name),path.join(dest,name));
+  const old=rewriteHtml(fs.readFileSync(path.join(prior,'index.html'),'utf8'),'TESTES')
+   .replace('TESTES · v0.46','TESTES · MAIN 4af8847 · v0.40-SEC').replace('Homologação v0.46','Comparação · v0.40-SEC');
+  fs.writeFileSync(path.join(dest,'index.html'),old);
+  fs.writeFileSync(path.join(dest,'js/config.js'),"window.SELLERPRO_CONFIG=Object.freeze("+JSON.stringify({...cfg,sitePath:'/comparar/'})+");");
+ }
  verifyPublicArtifact(output);
  fs.renameSync(output,dst);output=null;console.log('Artefato estático preparado. Nenhum upload executado.');
 }catch(e){if(output&&fs.existsSync(output))fs.rmSync(output,{recursive:true,force:true});console.error('Empacotamento bloqueado. Verifique a configuração pública e o template.');process.exitCode=1;}

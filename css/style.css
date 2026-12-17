@@ -354,3 +354,40 @@ body.light .sp-danger{color:#b91c1c}body.light .sp-danger:hover:not(:disabled){c
 .mfa-qr-panel img{display:block;box-sizing:content-box;width:240px;height:auto;max-width:calc(100% - 32px);padding:16px;background:#fff;border-radius:8px;image-rendering:pixelated;}
 #mfaManualSetup{margin:12px 0 18px;overflow-wrap:anywhere;}
 #mfaManualSetup summary{cursor:pointer;}
+/* v0.46 */
+#dayPanel{margin:0 0 22px}
+#dayPanel h2{font-size:1.18rem;margin:0}
+.dayGrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:12px}
+.dayGrid button{--tone:var(--red);display:flex;flex-direction:column;justify-content:space-between;gap:10px;padding:14px;border:1px solid var(--stroke);border-top:3px solid var(--tone);border-radius:12px;background:var(--surface);color:var(--txt);text-align:left;line-height:1.35;font-size:.84rem;cursor:pointer;transition:transform .18s,background .18s}
+.dayGrid button:nth-child(2){--tone:var(--accent)}
+.dayGrid button:nth-child(3){--tone:var(--amber)}
+.dayGrid button:nth-child(4){--tone:#5496ea}
+.dayGrid button:nth-child(5){--tone:var(--green)}
+.dayGrid button:nth-child(6){--tone:#a48aec}
+.dayGrid strong{font-size:1.6rem;font-variant-numeric:tabular-nums}
+.dayGrid button:hover,.dayGrid button:focus-visible{transform:translateY(-2px);background:var(--surface2);box-shadow:0 6px 14px #0002}
+#notice46{position:fixed;z-index:90;bottom:20px;right:18px;max-width:min(400px,90vw);padding:16px;border-radius:10px;color:var(--txt);background:var(--surface);box-shadow:0 6px 24px #0004;border-left:4px solid var(--green);pointer-events:none;animation:rise46 .18s}
+#notice46.bad{border-color:var(--red)}
+.modal-layer.drawer{justify-items:end;padding:0}
+.drawer .modal{border-radius:18px 0 0 18px;width:min(820px,100%);box-sizing:border-box;height:100%;max-height:calc(100dvh - 25px);animation:slide46 .2s ease-out;scroll-padding-top:90px;overscroll-behavior:contain}
+.drawer .modal-head{position:static}
+.bar46{display:flex;align-items:center;gap:7px;flex-wrap:wrap;position:sticky;top:-22px;padding:10px 0;background:var(--surface);z-index:3;border-bottom:1px solid var(--stroke)}
+.bottom46{top:auto;bottom:-22px;border-top:1px solid var(--stroke);border-bottom:none;z-index:4}
+.bar46 button{font-size:.83rem;padding:9px}
+.timeline article{border-inline-start:3px solid var(--muted);background:var(--surface2);border-radius:8px;padding:14px;margin:10px 0;overflow-wrap:anywhere}
+.timeline article p{white-space:pre-wrap;margin:6px 0 0}
+.timeline .team46{border-color:var(--accent);margin-left:6%}
+.timeline .amazon46{border-color:#5496ea;margin-right:6%}
+#query46,#hits46 button{width:100%;text-align:left;margin-bottom:6px;overflow-wrap:anywhere}
+#casesTablePager,#historyListPager{margin-top:16px}
+:is(#casesTable,#historyList,#dashboardTable) tr:hover{background:var(--surface2)}
+.view:not(.hidden),.dayGrid strong,.metric-copy strong{animation:rise46 .18s ease-out}
+.sidebar,button{transition:background-color .16s,color .16s,width .2s,box-shadow .18s}
+button:active:not(:disabled){opacity:.8}
+#dashboardTable:empty:after{content:"Carregando tickets…";display:block;min-height:68px;padding:16px;background:linear-gradient(90deg,var(--surface2),var(--surface),var(--surface2));background-size:200%;animation:load46 1.6s infinite}
+@keyframes rise46{from{opacity:.35;translate:0 4px}to{opacity:1;translate:0 0}}
+@keyframes slide46{from{transform:translateX(40px);opacity:.5}to{transform:none;opacity:1}}
+@keyframes load46{to{background-position:200%}}
+@media(max-width:1250px){.dayGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:720px){.dayGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.bar46{position:static}.bottom46{position:sticky;bottom:-16px}.drawer .modal{border-radius:0;padding:16px}#findAll{font-size:0}#findAll:after{content:"Buscar";font-size:.8rem}.drawer .detail-grid{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
