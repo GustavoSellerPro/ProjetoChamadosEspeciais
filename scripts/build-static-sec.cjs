@@ -13,8 +13,8 @@ function rewriteHtml(s,mode){
  const replace=(a,b)=>{if(s.split(a).length!==2)throw Error('Template inesperado.');s=s.replace(a,b)};
  replace('<meta name="sellerpro-environment" content="TESTES">','<meta name="sellerpro-environment" content="'+mode+'">');
  replace('<title>Seller Pro · Central de Chamados [TESTES]</title>','<title>Seller Pro · Central de Chamados ['+mode+']</title>');
- replace('AMBIENTE DE TESTES · v0.38 · Homologação · Não utilizar para atendimento real',mode==='TESTES'?'AMBIENTE DE TESTES · v0.46 · Somente dados fictícios':'AMBIENTE DE PRODUÇÃO · v0.40-SEC');
- replace('Ambiente de desenvolvimento v0.38',mode==='TESTES'?'Homologação v0.46':'Central de Chamados v0.40-SEC');
+ replace('AMBIENTE DE TESTES · v0.38 · Homologação · Não utilizar para atendimento real',mode==='TESTES'?'AMBIENTE DE TESTES · v0.46 · Somente dados fictícios':'AMBIENTE DE PRODUÇÃO · v0.46');
+ replace('Ambiente de desenvolvimento v0.38',mode==='TESTES'?'Homologação v0.46':'Central de Chamados v0.46');
  return s;
 }
 function renderHeaders(template,cfg){
